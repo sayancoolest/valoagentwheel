@@ -9,16 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-main: #0e1318;
-      --bg-panel: #151c24;
-      --bg-panel-elevated: #1c2530;
+      --bg-main: #090c10;
+      --bg-panel: rgba(17, 22, 29, 0.82);
+      --bg-panel-elevated: rgba(25, 33, 44, 0.9);
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
-      --text-primary: #f4f6f8;
+      --text-primary: #f6f8fa;
       --text-secondary: #9aa7b8;
-      --text-muted: #6c7a8c;
-      --val-red: #ff3b4e;
-      --val-red-glow: rgba(255, 59, 78, 0.45);
+      --text-muted: #677587;
+      --val-red: #ff4655;
+      --val-red-glow: rgba(255, 70, 85, 0.38);
       --gold: #f5c518;
       --green: #22c55e;
       --amber: #f59e0b;
@@ -26,9 +26,9 @@
       --initiator: #2dd4bf;
       --controller: #a855f7;
       --sentinel: #3b82f6;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 18px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
     }
 
     * {
@@ -39,7 +39,10 @@
 
     html, body {
       min-height: 100%;
-      background: radial-gradient(circle at top center, #1a222d 0%, var(--bg-main) 65%);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(255, 70, 85, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 42%),
+        var(--bg-main);
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -55,18 +58,18 @@
     }
 
     button:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
     /* App Shell */
     .app-shell {
-      max-width: 1240px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding: 24px 18px 44px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 22px;
     }
 
     /* Top Bar */
@@ -75,12 +78,13 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: rgba(21, 28, 36, 0.85);
+      gap: 14px;
+      background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 14px 18px;
-      backdrop-filter: blur(10px);
+      padding: 14px 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
     .brand {
@@ -92,28 +96,21 @@
     .brand-mark {
       width: 38px;
       height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--val-red), #b81d2d);
+      border-radius: 11px;
+      background: linear-gradient(145deg, #ff5866, #c81e30);
       display: grid;
       place-items: center;
       font-weight: 900;
       font-size: 18px;
       letter-spacing: -0.04em;
-      box-shadow: 0 4px 16px var(--val-red-glow);
+      box-shadow: 0 6px 18px var(--val-red-glow);
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
+      letter-spacing: 0.03em;
     }
 
     .top-actions {
@@ -127,38 +124,38 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 10px 15px;
       border-radius: var(--radius-md);
       background: var(--bg-panel-elevated);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-size: 0.84rem;
       font-weight: 600;
-      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
     }
 
     .btn-pill:hover:not(:disabled) {
-      background: #24303e;
+      background: #273445;
       border-color: var(--border-strong);
       transform: translateY(-1px);
     }
 
     .btn-pill.accent {
-      background: rgba(255, 59, 78, 0.14);
-      border-color: rgba(255, 59, 78, 0.42);
-      color: #ff808d;
+      background: rgba(255, 70, 85, 0.14);
+      border-color: rgba(255, 70, 85, 0.38);
+      color: #ff8c96;
     }
 
     .btn-pill.accent:hover:not(:disabled) {
-      background: rgba(255, 59, 78, 0.24);
+      background: rgba(255, 70, 85, 0.24);
       color: #ffffff;
     }
 
     .roster-count-badge {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.11);
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: #ffffff;
     }
@@ -166,8 +163,8 @@
     /* Main Grid */
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
-      gap: 22px;
+      grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.85fr);
+      gap: 24px;
       align-items: start;
     }
 
@@ -179,45 +176,47 @@
 
     /* Wheel Stage */
     .wheel-stage {
-      background: rgba(21, 28, 36, 0.78);
+      background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 22px 18px 26px;
+      padding: 26px 20px 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 22px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
     }
 
     .spin-btn {
       width: 100%;
-      max-width: 310px;
+      max-width: 300px;
       padding: 15px 28px;
       border-radius: var(--radius-md);
-      background: linear-gradient(180deg, #ff4757 0%, #e02438 100%);
-      border: 2px solid rgba(255, 255, 255, 0.88);
+      background: linear-gradient(180deg, #ff5462 0%, #dc2638 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
       color: #ffffff;
-      font-size: 1.08rem;
+      font-size: 1rem;
       font-weight: 800;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      box-shadow: 0 0 24px var(--val-red-glow), 0 8px 20px rgba(0, 0, 0, 0.4);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
+      box-shadow: 0 0 28px var(--val-red-glow), 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
     }
 
     .spin-btn:hover:not(:disabled) {
-      transform: translateY(-2px) scale(1.01);
-      box-shadow: 0 0 32px rgba(255, 59, 78, 0.65), 0 10px 24px rgba(0, 0, 0, 0.45);
-      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(255, 70, 85, 0.62), 0 12px 26px rgba(0, 0, 0, 0.5);
+      filter: brightness(1.05);
     }
 
     .spin-btn:active:not(:disabled) {
-      transform: translateY(1px) scale(0.99);
+      transform: translateY(1px);
     }
 
     .wheel-wrapper {
       position: relative;
-      width: min(86vw, 520px);
+      width: min(84vw, 500px);
       aspect-ratio: 1 / 1;
       display: grid;
       place-items: center;
@@ -229,18 +228,18 @@
       height: 100%;
       display: block;
       border-radius: 50%;
-      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.65));
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.68));
     }
 
     /* Clickable Center Hub */
     .center-hub-btn {
       position: absolute;
-      width: 15.5%;
-      height: 15.5%;
+      width: 15%;
+      height: 15%;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e5e9f0 75%, #cbd5e1 100%);
-      border: 4px solid #d7dde6;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e6ebf2 75%, #cbd5e1 100%);
+      border: 4px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.9);
       display: grid;
       place-items: center;
       transition: transform 0.15s ease;
@@ -259,7 +258,7 @@
       width: 24%;
       height: 24%;
       border-radius: 50%;
-      background: rgba(15, 20, 25, 0.16);
+      background: rgba(15, 20, 25, 0.18);
     }
 
     /* 3 O'clock Gold Pointer */
@@ -268,11 +267,11 @@
       right: -12px;
       top: 50%;
       transform: translateY(-50%);
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       z-index: 5;
       pointer-events: none;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
       transform-origin: 85% 50%;
       transition: transform 0.06s ease-out;
     }
@@ -287,7 +286,7 @@
       background: var(--bg-panel-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 14px 18px;
+      padding: 15px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -298,8 +297,8 @@
     }
 
     .winner-banner.active {
-      border-color: rgba(255, 59, 78, 0.6);
-      box-shadow: 0 0 22px rgba(255, 59, 78, 0.18);
+      border-color: rgba(255, 70, 85, 0.58);
+      box-shadow: 0 0 26px rgba(255, 70, 85, 0.18);
     }
 
     .winner-left {
@@ -309,9 +308,9 @@
     }
 
     .winner-kicker {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--text-muted);
     }
@@ -324,9 +323,9 @@
     }
 
     .winner-name {
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       font-weight: 900;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
 
     .role-chip {
@@ -372,32 +371,17 @@
       font-weight: 500;
     }
 
-    .keyboard-hint {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    .kbd {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border-strong);
-      color: var(--text-primary);
-      font-weight: 700;
-      font-size: 0.72rem;
-    }
-
     /* Sidebar: Session Tracker */
     .tracker-panel {
-      background: rgba(21, 28, 36, 0.85);
+      background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 18px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
     }
 
     .panel-header {
@@ -409,9 +393,9 @@
     }
 
     .panel-title {
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
@@ -444,42 +428,28 @@
     .stats-row {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 12px;
     }
 
     .stat-card {
       background: var(--bg-panel-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 13px 15px;
     }
 
     .stat-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: var(--text-muted);
       font-weight: 700;
     }
 
     .stat-value {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 900;
       margin-top: 4px;
-    }
-
-    .cooldown-bar {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .tracker-actions {
@@ -495,7 +465,7 @@
     }
 
     .btn-action {
-      padding: 9px 10px;
+      padding: 10px 11px;
       border-radius: var(--radius-sm);
       background: var(--bg-panel-elevated);
       border: 1px solid var(--border-subtle);
@@ -506,7 +476,7 @@
     }
 
     .btn-action:hover:not(:disabled) {
-      background: #263342;
+      background: #273445;
       border-color: var(--border-strong);
     }
 
@@ -522,13 +492,13 @@
     }
 
     .btn-action.danger {
-      background: rgba(255, 59, 78, 0.12);
-      border-color: rgba(255, 59, 78, 0.34);
-      color: #ff8c97;
+      background: rgba(255, 70, 85, 0.12);
+      border-color: rgba(255, 70, 85, 0.34);
+      color: #ff8c96;
     }
 
     .btn-action.danger:hover:not(:disabled) {
-      background: rgba(255, 59, 78, 0.24);
+      background: rgba(255, 70, 85, 0.24);
       color: #ffffff;
     }
 
@@ -536,7 +506,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 380px;
+      max-height: 410px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -570,7 +540,7 @@
     .match-num {
       width: 26px;
       height: 26px;
-      border-radius: 7px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.08);
       display: grid;
       place-items: center;
@@ -592,15 +562,14 @@
       font-size: 0.84rem;
       border: 1px dashed var(--border-subtle);
       border-radius: var(--radius-md);
-      line-height: 1.5;
     }
 
     /* Manage Agents Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 12, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(5, 8, 12, 0.8);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -616,33 +585,27 @@
       width: 100%;
       max-width: 780px;
       max-height: 88vh;
-      background: var(--bg-panel);
+      background: #121820;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
 
     .modal-header {
       padding: 18px 20px;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
     .modal-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 800;
-    }
-
-    .modal-subtitle {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
     }
 
     .modal-close {
@@ -750,7 +713,7 @@
     }
 
     .agent-toggle-card.locked {
-      opacity: 0.52;
+      opacity: 0.5;
       border-color: var(--border-subtle);
       background: rgba(255, 255, 255, 0.02);
     }
@@ -821,10 +784,7 @@
     <header class="top-bar">
       <div class="brand">
         <div class="brand-mark">V</div>
-        <div>
-          <div class="brand-title">Valorant Agent Roulette</div>
-          <div class="brand-sub">Different agent every match &bull; No back-to-back roles</div>
-        </div>
+        <div class="brand-title">Valorant Agent Roulette</div>
       </div>
 
       <div class="top-actions">
@@ -859,27 +819,23 @@
         <!-- Winner Lock-In Banner -->
         <div id="winnerBanner" class="winner-banner">
           <div class="winner-left">
-            <div id="winnerKicker" class="winner-kicker">Ready to Lock In</div>
+            <div id="winnerKicker" class="winner-kicker">Ready</div>
             <div class="winner-name-row">
-              <div id="winnerName" class="winner-name">Spin to pick your next agent</div>
+              <div id="winnerName" class="winner-name">Spin to pick an agent</div>
               <span id="winnerRoleChip" class="role-chip" style="display: none;"></span>
             </div>
           </div>
-          <div id="winnerStatus" class="winner-status">30 agents available</div>
-        </div>
-
-        <div class="keyboard-hint">
-          Press <span class="kbd">Space</span> or click the center hub to spin
+          <div id="winnerStatus" class="winner-status">30 available</div>
         </div>
       </section>
 
       <!-- Right: Session Tracker -->
       <aside class="tracker-panel">
         <div class="panel-header">
-          <h2 class="panel-title">Session Tracker</h2>
+          <h2 class="panel-title">Session</h2>
           <div id="storageStatusBadge" class="storage-badge">
             <span class="storage-dot"></span>
-            <span id="storageStatusText">Browser Auto-Saved</span>
+            <span id="storageStatusText">Auto-Saved</span>
           </div>
         </div>
 
@@ -894,11 +850,6 @@
           </div>
         </div>
 
-        <div id="cooldownBar" class="cooldown-bar">
-          <span>Role Cooldown:</span>
-          <strong id="cooldownText">None (All roles eligible)</strong>
-        </div>
-
         <div class="tracker-actions">
           <button id="undoBtn" class="btn-action" type="button" disabled>Undo Last</button>
           <button id="saveSessionBtn" class="btn-action primary" type="button">Save Session</button>
@@ -906,9 +857,7 @@
         </div>
 
         <div id="historyList" class="history-list">
-          <div class="empty-state">
-            No matches played yet.<br />Spin the wheel to lock in your first agent!
-          </div>
+          <div class="empty-state">No matches played yet</div>
         </div>
       </aside>
     </main>
@@ -918,12 +867,7 @@
   <div id="rosterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rosterModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <div>
-          <h3 id="rosterModalTitle" class="modal-title">Manage Unlocked Agents</h3>
-          <p class="modal-subtitle">
-            Untick agents you haven't unlocked yet. Your roster saves automatically in this browser.
-          </p>
-        </div>
+        <h3 id="rosterModalTitle" class="modal-title">Manage Agents</h3>
         <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close">&times;</button>
       </div>
 
@@ -937,7 +881,7 @@
 
       <div class="modal-footer">
         <span id="modalSelectionSummary" style="font-size: 0.84rem; font-weight: 700; color: var(--text-secondary);">
-          30 of 30 agents unlocked
+          30 of 30 unlocked
         </span>
         <button id="doneModalBtn" class="btn-pill accent" type="button">Done</button>
       </div>
@@ -1248,7 +1192,6 @@
         storageStatusText: document.getElementById('storageStatusText'),
         remainingCount: document.getElementById('remainingCount'),
         playedCount: document.getElementById('playedCount'),
-        cooldownText: document.getElementById('cooldownText'),
         undoBtn: document.getElementById('undoBtn'),
         saveSessionBtn: document.getElementById('saveSessionBtn'),
         clearSessionBtn: document.getElementById('clearSessionBtn'),
@@ -1493,21 +1436,17 @@
         }
 
         const { eligible, bypassed } = getEligibleAgents();
-        const chosenAgent = eligible[randomInt(eligible.length)];
-        const targetIndex = state.availableAgents.findIndex((a) => a.id === chosenAgent.id);
-        if (targetIndex === -1) return;
-
         state.isSpinning = true;
-        state.highlightedAgentId = null;
         UIController.renderControls();
 
         dom.winnerBanner.classList.remove('active');
-        dom.winnerKicker.textContent = bypassed
-          ? 'Cooldown Bypassed (Only 1 Role Left)'
-          : 'Spinning the Wheel...';
-        dom.winnerName.textContent = 'Selecting your next agent...';
+        dom.winnerKicker.textContent = bypassed ? 'Role Bypassed' : 'Spinning';
+        dom.winnerName.textContent = 'Selecting agent...';
         dom.winnerRoleChip.style.display = 'none';
         dom.winnerStatus.textContent = `${eligible.length} eligible`;
+
+        const chosenAgent = eligible[randomInt(eligible.length)];
+        const targetIndex = state.availableAgents.findIndex((a) => a.id === chosenAgent.id);
 
         const sliceAngle = (Math.PI * 2) / state.availableAgents.length;
         const safeOffset = 0.15 + randomFloat() * 0.7;
@@ -1603,10 +1542,10 @@
         updateStorageStatusUI() {
           if (BrowserStorage.isAvailable()) {
             dom.storageStatusBadge.classList.remove('warning');
-            dom.storageStatusText.textContent = 'Browser Auto-Saved';
+            dom.storageStatusText.textContent = 'Auto-Saved';
           } else {
             dom.storageStatusBadge.classList.add('warning');
-            dom.storageStatusText.textContent = 'Storage Blocked (Sandbox)';
+            dom.storageStatusText.textContent = 'Sandbox Mode';
           }
         },
 
@@ -1630,23 +1569,9 @@
           dom.remainingCount.textContent = String(state.availableAgents.length);
           dom.playedCount.textContent = String(state.playedHistory.length);
 
-          const { bypassed } = getEligibleAgents();
-          if (!state.lastPickedRole) {
-            dom.cooldownText.textContent = 'None (All roles eligible)';
-            dom.cooldownText.style.color = 'var(--text-primary)';
-          } else if (bypassed) {
-            dom.cooldownText.textContent = `${state.lastPickedRole} only remaining (Bypassed)`;
-            dom.cooldownText.style.color = 'var(--amber)';
-          } else {
-            dom.cooldownText.textContent = `Skipping ${state.lastPickedRole} next spin`;
-            dom.cooldownText.style.color = ROLE_META[state.lastPickedRole]?.color || 'var(--text-primary)';
-          }
-
           if (state.playedHistory.length === 0) {
             dom.historyList.innerHTML = `
-              <div class="empty-state">
-                No matches played yet.<br />Spin the wheel to lock in your first agent!
-              </div>
+              <div class="empty-state">No matches played yet</div>
             `;
           } else {
             dom.historyList.innerHTML = [...state.playedHistory]
@@ -1669,17 +1594,17 @@
 
         resetBannerToIdle() {
           dom.winnerBanner.classList.remove('active');
-          dom.winnerKicker.textContent = 'Ready to Lock In';
+          dom.winnerKicker.textContent = 'Ready';
           dom.winnerName.textContent =
-            state.availableAgents.length > 0 ? 'Spin to pick your next agent' : 'All unlocked agents played!';
+            state.availableAgents.length > 0 ? 'Spin to pick an agent' : 'All unlocked agents played';
           dom.winnerRoleChip.style.display = 'none';
-          dom.winnerStatus.textContent = `${state.availableAgents.length} agents available`;
+          dom.winnerStatus.textContent = `${state.availableAgents.length} available`;
         },
 
         renderRosterModal() {
           const query = state.searchQuery.trim().toLowerCase();
           const unlockedCount = TOTAL_AGENTS - state.lockedAgentIds.size;
-          dom.modalSelectionSummary.textContent = `${unlockedCount} of ${TOTAL_AGENTS} agents unlocked`;
+          dom.modalSelectionSummary.textContent = `${unlockedCount} of ${TOTAL_AGENTS} unlocked`;
 
           const sectionsHtml = ROLE_ORDER.map((role) => {
             const roleAgents = MASTER_ROSTER.filter((a) => a.role === role);
