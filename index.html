@@ -1,1881 +1,1017 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Valorant Agent Wheel</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    /* Design tokens & color palette */
-    :root {
-      --bg-void: #05070b;
-      --bg-panel: rgba(14, 20, 30, 0.88);
-      --bg-card: rgba(22, 31, 46, 0.92);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --border-crimson: rgba(255, 70, 85, 0.48);
-      --text-primary: #f8fafc;
-      --text-secondary: #b7c7da;
-      --text-muted: #76889e;
-      --val-crimson: #ff4655;
-      --val-crimson-bright: #ff6673;
-      --val-crimson-dark: #c41b2b;
-      --val-glow: rgba(255, 70, 85, 0.45);
-      --cyan-accent: #00f0ff;
-      --gold: #f5c518;
-      --green: #22c55e;
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 22px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      position: relative;
-      min-height: 100%;
-      background-color: var(--bg-void);
-      background-image:
-        radial-gradient(ellipse 85% 58% at 50% -8%, rgba(255, 70, 85, 0.34) 0%, rgba(255, 70, 85, 0.11) 42%, transparent 74%),
-        radial-gradient(circle at 8% 82%, rgba(255, 70, 85, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 92% 76%, rgba(0, 240, 255, 0.12) 0%, transparent 46%),
-        linear-gradient(175deg, #0d131f 0%, #06090f 55%, #030508 100%);
-      color: var(--text-primary);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    /* Tactical radar grid backdrop */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image:
-        linear-gradient(to right, rgba(255, 70, 85, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 52px 52px;
-      mask-image: radial-gradient(circle at 50% 38%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.32) 72%, transparent 100%);
-      -webkit-mask-image: radial-gradient(circle at 50% 38%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.32) 72%, transparent 100%);
-    }
-
-    /* Subtle tactical watermark */
-    body::after {
-      content: "PROTOCOL // RADIANITE";
-      position: fixed;
-      left: 50%;
-      top: 52%;
-      transform: translate(-50%, -50%) rotate(-8deg);
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: clamp(2.4rem, 8.5vw, 7.2rem);
-      font-weight: 700;
-      letter-spacing: 0.24em;
-      color: rgba(255, 70, 85, 0.035);
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 0;
-      user-select: none;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-    }
-
-    button:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px 18px 46px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    /* Top bar */
-    .top-bar {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      background: linear-gradient(120deg, rgba(24, 33, 48, 0.92), rgba(11, 16, 25, 0.9));
-      border: 1px solid var(--border-subtle);
-      border-top: 2px solid var(--val-crimson);
-      border-radius: var(--radius-lg);
-      padding: 14px 20px;
-      backdrop-filter: blur(18px);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 28px rgba(255, 70, 85, 0.12);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .brand-mark {
-      position: relative;
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(155deg, rgba(255, 70, 85, 0.28), rgba(15, 22, 33, 0.96));
-      border: 1px solid rgba(255, 70, 85, 0.55);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 6px 22px var(--val-glow);
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .brand-logo-img {
-      width: 25px;
-      height: 25px;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 6px rgba(255, 70, 85, 0.5));
-    }
-
-    .brand-logo-fallback {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-    }
-
-    .brand-mark.fallback .brand-logo-img {
-      display: none;
-    }
-
-    .brand-mark.fallback .brand-logo-fallback {
-      display: flex;
-    }
-
-    .brand-title {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.18rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #ffffff 0%, #ffd4d8 65%, #ff6b77 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 15px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      font-size: 0.84rem;
-      font-weight: 600;
-      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .btn-pill:hover:not(:disabled) {
-      background: #243347;
-      border-color: var(--border-crimson);
-      transform: translateY(-1px);
-    }
-
-    .btn-pill.accent {
-      background: linear-gradient(135deg, rgba(255, 70, 85, 0.24), rgba(196, 27, 43, 0.16));
-      border-color: rgba(255, 70, 85, 0.55);
-      color: #ffa2aa;
-      box-shadow: 0 4px 16px rgba(255, 70, 85, 0.18);
-    }
-
-    .btn-pill.accent:hover:not(:disabled) {
-      background: linear-gradient(135deg, rgba(255, 70, 85, 0.36), rgba(196, 27, 43, 0.25));
-      color: #ffffff;
-    }
-
-    .roster-count-badge {
-      background: rgba(255, 255, 255, 0.14);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    /* Main grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.85fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Wheel stage */
-    .wheel-stage {
-      position: relative;
-      background:
-        radial-gradient(circle at 50% 46%, rgba(255, 70, 85, 0.15) 0%, rgba(0, 240, 255, 0.04) 44%, transparent 68%),
-        linear-gradient(180deg, rgba(18, 26, 39, 0.9) 0%, rgba(9, 13, 20, 0.94) 100%);
-      border: 1px solid var(--border-subtle);
-      border-top: 2px solid rgba(255, 70, 85, 0.55);
-      border-radius: var(--radius-lg);
-      padding: 26px 20px 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 22px;
-      backdrop-filter: blur(18px);
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .spin-btn {
-      width: 100%;
-      max-width: 310px;
-      padding: 15px 28px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, var(--val-crimson-bright) 0%, var(--val-crimson) 52%, var(--val-crimson-dark) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      color: #ffffff;
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.04rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      box-shadow: 0 0 32px var(--val-glow), 0 10px 26px rgba(0, 0, 0, 0.5);
-      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
-    }
-
-    .spin-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 0 42px rgba(255, 70, 85, 0.72), 0 14px 28px rgba(0, 0, 0, 0.55);
-      filter: brightness(1.06);
-    }
-
-    .spin-btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .wheel-wrapper {
-      position: relative;
-      width: min(84vw, 500px);
-      aspect-ratio: 1 / 1;
-      display: grid;
-      place-items: center;
-      user-select: none;
-    }
-
-    .wheel-wrapper::before {
-      content: "";
-      position: absolute;
-      inset: -10px;
-      border-radius: 50%;
-      border: 1px dashed rgba(255, 70, 85, 0.36);
-      box-shadow: 0 0 42px rgba(255, 70, 85, 0.18), inset 0 0 24px rgba(0, 240, 255, 0.06);
-      pointer-events: none;
-    }
-
-    #wheelCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 50%;
-      filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.74));
-    }
-
-    .center-hub-btn {
-      position: absolute;
-      width: 15%;
-      height: 15%;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e9eef5 72%, #cbd5e1 100%);
-      border: 4px solid rgba(255, 70, 85, 0.75);
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.58), 0 0 16px rgba(255, 70, 85, 0.35);
-      display: grid;
-      place-items: center;
-      transition: transform 0.15s ease;
-      z-index: 4;
-    }
-
-    .center-hub-btn:hover:not(:disabled) {
-      transform: scale(1.07);
-    }
-
-    .center-hub-btn:active:not(:disabled) {
-      transform: scale(0.95);
-    }
-
-    .center-hub-dot {
-      width: 26%;
-      height: 26%;
-      border-radius: 50%;
-      background: var(--val-crimson);
-    }
-
-    .wheel-pointer {
-      position: absolute;
-      right: -13px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 44px;
-      height: 44px;
-      z-index: 5;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.72));
-      transform-origin: 85% 50%;
-      transition: transform 0.06s ease-out;
-    }
-
-    .wheel-pointer.tick {
-      transform: translateY(-50%) rotate(-15deg);
-    }
-
-    /* Winner banner */
-    .winner-banner {
-      width: 100%;
-      background: linear-gradient(135deg, rgba(24, 34, 50, 0.92), rgba(14, 20, 30, 0.94));
-      border: 1px solid var(--border-subtle);
-      border-left: 3px solid var(--val-crimson);
-      border-radius: var(--radius-md);
-      padding: 15px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 68px;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .winner-banner.active {
-      border-color: rgba(255, 70, 85, 0.65);
-      box-shadow: 0 0 30px rgba(255, 70, 85, 0.24);
-    }
-
-    .winner-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .winner-kicker {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--val-crimson-bright);
-    }
-
-    .winner-name-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .winner-name {
-      font-size: 1.34rem;
-      font-weight: 900;
-      letter-spacing: 0.01em;
-    }
-
-    .role-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      border: 1px solid transparent;
-    }
-
-    .role-chip.Duelist {
-      background: rgba(255, 70, 85, 0.18);
-      border-color: rgba(255, 70, 85, 0.45);
-      color: #ff8c95;
-    }
-
-    .role-chip.Initiator {
-      background: rgba(45, 212, 191, 0.18);
-      border-color: rgba(45, 212, 191, 0.45);
-      color: #5eead4;
-    }
-
-    .role-chip.Controller {
-      background: rgba(168, 85, 247, 0.18);
-      border-color: rgba(168, 85, 247, 0.45);
-      color: #d8b4fe;
-    }
-
-    .role-chip.Sentinel {
-      background: rgba(59, 130, 246, 0.18);
-      border-color: rgba(59, 130, 246, 0.45);
-      color: #93c5fd;
-    }
-
-    .winner-status {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    /* Sidebar session tracker */
-    .tracker-panel {
-      position: relative;
-      background: linear-gradient(180deg, rgba(18, 26, 39, 0.9) 0%, rgba(9, 13, 20, 0.94) 100%);
-      border: 1px solid var(--border-subtle);
-      border-top: 2px solid rgba(0, 240, 255, 0.42);
-      border-radius: var(--radius-lg);
-      padding: 22px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      backdrop-filter: blur(18px);
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .panel-title {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 13px 15px;
-    }
-
-    .stat-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .stat-value {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.65rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .tracker-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    @media (max-width: 480px) {
-      .tracker-actions {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .btn-action {
-      padding: 10px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-align: center;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn-action:hover:not(:disabled) {
-      background: #26354a;
-      border-color: var(--border-crimson);
-    }
-
-    .btn-action.primary {
-      background: rgba(34, 197, 94, 0.15);
-      border-color: rgba(34, 197, 94, 0.38);
-      color: #86efac;
-    }
-
-    .btn-action.primary:hover:not(:disabled) {
-      background: rgba(34, 197, 94, 0.25);
-      color: #ffffff;
-    }
-
-    .btn-action.danger {
-      background: rgba(255, 70, 85, 0.14);
-      border-color: rgba(255, 70, 85, 0.38);
-      color: #ff929b;
-    }
-
-    .btn-action.danger:hover:not(:disabled) {
-      background: rgba(255, 70, 85, 0.25);
-      color: #ffffff;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 410px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .history-list::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .history-list::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-    }
-
-    .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-    }
-
-    .history-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .match-num {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: rgba(255, 70, 85, 0.14);
-      border: 1px solid rgba(255, 70, 85, 0.28);
-      display: grid;
-      place-items: center;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: #ff9ba3;
-      flex-shrink: 0;
-    }
-
-    .history-agent-name {
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 14px;
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      border: 1px dashed var(--border-subtle);
-      border-radius: var(--radius-md);
-    }
-
-    /* Manage Agents modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 6, 10, 0.82);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 780px;
-      max-height: 88vh;
-      background: #101621;
-      border: 1px solid var(--border-crimson);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
-    }
-
-    .modal-header {
-      padding: 18px 20px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .modal-title {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .modal-close {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      font-size: 1.1rem;
-      display: grid;
-      place-items: center;
-    }
-
-    .modal-close:hover {
-      background: #273549;
-    }
-
-    .modal-toolbar {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 190px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      color: var(--text-primary);
-      font-size: 0.86rem;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--val-crimson);
-    }
-
-    .modal-body {
-      padding: 16px 20px 22px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .role-group-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .role-group-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .role-toggle-btn {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .role-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-    }
-
-    .agent-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 8px;
-    }
-
-    .agent-toggle-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      border: 1px solid rgba(34, 197, 94, 0.36);
-      text-align: left;
-      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
-    }
-
-    .agent-toggle-card:hover {
-      background: #233246;
-    }
-
-    .agent-toggle-card.locked {
-      opacity: 0.48;
-      border-color: var(--border-subtle);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .agent-toggle-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .agent-check {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      font-size: 0.75rem;
-      font-weight: 900;
-      background: var(--green);
-      color: #06210f;
-      flex-shrink: 0;
-    }
-
-    .agent-toggle-card.locked .agent-check {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text-muted);
-    }
-
-    .modal-footer {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #1b2534;
-      border: 1px solid var(--border-crimson);
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 100;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Valorant Agent Wheel | Random Agent Picker</title>
+<meta name="description" content="Can't decide who to play? Spin the Valorant Agent Wheel, lock in the agent it picks, and never repeat the same role twice in a row." />
+<meta name="theme-color" content="#05070b" />
+<meta property="og:title" content="Valorant Agent Wheel" />
+<meta property="og:description" content="Spin the wheel, get a random Valorant agent, and play it." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5L11.5 19H15.5L7 5H3Z' fill='%23ff4655'/%3E%3Cpath d='M13.5 19L21 8.5V19H13.5Z' fill='%23f8fafc'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#05070b;--card:rgba(22,31,46,.92);--line:rgba(255,255,255,.1);--line-r:rgba(255,70,85,.48);--tx:#f8fafc;--tx2:#b7c7da;--tx3:#76889e;--red:#ff4655;--red-b:#ff6673;--red-d:#c41b2b;--glow:rgba(255,70,85,.45);--green:#22c55e;--r1:10px;--r2:14px;--r3:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{position:relative;min-height:100vh;color:var(--tx);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;background:linear-gradient(175deg,#0d131f 0%,#06090f 55%,#030508 100%) fixed}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red-b);outline-offset:2px}
+
+/* Animated background */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,70,85,.055) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.03) 1px,transparent 1px);background-size:52px 52px;-webkit-mask-image:radial-gradient(circle at 50% 36%,#000 0%,rgba(0,0,0,.3) 70%,transparent 100%);mask-image:radial-gradient(circle at 50% 36%,#000 0%,rgba(0,0,0,.3) 70%,transparent 100%)}
+.bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 150px,rgba(255,70,85,.035) 150px 152px)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 18s ease-in-out infinite alternate}
+.o1{width:540px;height:540px;left:-140px;top:-160px;background:rgba(255,70,85,.5)}
+.o2{width:480px;height:480px;right:-140px;bottom:-120px;background:rgba(0,240,255,.28);animation-delay:-6s}
+.o3{width:380px;height:380px;left:42%;top:38%;background:rgba(168,85,247,.22);animation-delay:-11s}
+@keyframes drift{to{transform:translate(70px,-50px) scale(1.14)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+.app{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:22px 18px 40px;display:flex;flex-direction:column;gap:24px}
+
+/* Top bar and hero */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(120deg,rgba(24,33,48,.85),rgba(11,16,25,.85));border:1px solid var(--line);border-top:2px solid var(--red);border-radius:var(--r3);padding:12px 18px;backdrop-filter:blur(18px);box-shadow:0 18px 42px rgba(0,0,0,.5),0 0 28px rgba(255,70,85,.12)}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(155deg,rgba(255,70,85,.3),rgba(15,22,33,.96));border:1px solid rgba(255,70,85,.55);display:grid;place-items:center;box-shadow:0 6px 22px var(--glow)}
+.brand-text{font-family:'Chakra Petch',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--tx2)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 8px 0}
+.eyebrow{font-family:'Chakra Petch',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--red-b);display:flex;align-items:center;gap:12px}
+.eyebrow::before,.eyebrow::after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--red))}
+.eyebrow::after{transform:scaleX(-1)}
+h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(2rem,5.4vw,3.7rem);font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1.05;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+h1 em{font-style:normal;color:var(--red-b);text-shadow:0 0 30px var(--glow),0 0 60px rgba(255,70,85,.3)}
+.sub{max-width:560px;color:var(--tx2);font-size:1rem;line-height:1.6}
+
+.pill{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:var(--r2);background:var(--card);border:1px solid var(--line);font-size:.84rem;font-weight:600;transition:transform .15s,background .18s,border-color .18s}
+.pill:hover:not(:disabled){background:#243347;border-color:var(--line-r);transform:translateY(-1px)}
+.pill.accent{background:linear-gradient(135deg,rgba(255,70,85,.24),rgba(196,27,43,.16));border-color:rgba(255,70,85,.55);color:#ffa2aa}
+.pill.accent:hover:not(:disabled){color:#fff;background:linear-gradient(135deg,rgba(255,70,85,.36),rgba(196,27,43,.25))}
+.badge{background:rgba(255,255,255,.14);padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:800;color:#fff}
+
+/* Main layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(300px,.85fr);gap:24px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.stage{background:radial-gradient(circle at 50% 44%,rgba(255,70,85,.17) 0%,rgba(0,240,255,.04) 44%,transparent 68%),linear-gradient(180deg,rgba(18,26,39,.88),rgba(9,13,20,.93));border:1px solid var(--line);border-top:2px solid rgba(255,70,85,.55);border-radius:var(--r3);padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:24px;backdrop-filter:blur(18px);box-shadow:0 22px 52px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.spin{position:relative;width:100%;max-width:320px;padding:16px 28px;border-radius:var(--r2);background:linear-gradient(135deg,var(--red-b),var(--red) 52%,var(--red-d));border:1.5px solid rgba(255,255,255,.8);color:#fff;font-family:'Chakra Petch',sans-serif;font-size:1.08rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 32px var(--glow),0 10px 26px rgba(0,0,0,.5);transition:transform .16s,box-shadow .2s,filter .16s;animation:pulse 2.6s ease-in-out infinite}
+.spin:disabled{animation:none}
+@keyframes pulse{50%{box-shadow:0 0 52px rgba(255,70,85,.75),0 10px 26px rgba(0,0,0,.5)}}
+.spin:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}
+.spin:active:not(:disabled){transform:translateY(1px)}
+.wheel-wrap{position:relative;width:min(84vw,500px);aspect-ratio:1/1;display:grid;place-items:center;user-select:none}
+.wheel-wrap::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed rgba(255,70,85,.36);box-shadow:0 0 50px rgba(255,70,85,.2);pointer-events:none}
+#wheel{width:100%;height:100%;display:block;border-radius:50%;filter:drop-shadow(0 22px 44px rgba(0,0,0,.74))}
+.hub{position:absolute;width:15%;height:15%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#e9eef5 72%,#cbd5e1 100%);border:4px solid rgba(255,70,85,.75);box-shadow:0 6px 22px rgba(0,0,0,.58),0 0 16px rgba(255,70,85,.35);display:grid;place-items:center;transition:transform .15s;z-index:4}
+.hub:hover:not(:disabled){transform:scale(1.07)}
+.hub:active:not(:disabled){transform:scale(.95)}
+.hub i{width:26%;height:26%;border-radius:50%;background:var(--red)}
+.pointer{position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:46px;height:46px;z-index:5;pointer-events:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,.72));transform-origin:85% 50%;transition:transform .06s ease-out}
+.pointer.tick{transform:translateY(-50%) rotate(-15deg)}
+
+.winner{--rc:var(--red);width:100%;background:linear-gradient(135deg,rgba(24,34,50,.92),rgba(14,20,30,.94));border:1px solid var(--line);border-left:4px solid var(--rc);border-radius:var(--r2);padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:76px;transition:border-color .25s,box-shadow .25s}
+.winner[data-role=Duelist]{--rc:#ff4655}.winner[data-role=Initiator]{--rc:#2dd4bf}.winner[data-role=Controller]{--rc:#a855f7}.winner[data-role=Sentinel]{--rc:#3b82f6}
+.winner.active{box-shadow:0 0 34px color-mix(in srgb,var(--rc) 35%,transparent);border-color:var(--rc)}
+.w-left{display:flex;flex-direction:column;gap:4px}
+.w-kick{font-family:'Chakra Petch',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--rc)}
+.w-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w-name{font-size:1.6rem;font-weight:900;letter-spacing:.01em}
+.w-status{font-size:.82rem;color:var(--tx2);font-weight:600}
+.chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid transparent}
+.chip.Duelist{background:rgba(255,70,85,.18);border-color:rgba(255,70,85,.45);color:#ff8c95}
+.chip.Initiator{background:rgba(45,212,191,.18);border-color:rgba(45,212,191,.45);color:#5eead4}
+.chip.Controller{background:rgba(168,85,247,.18);border-color:rgba(168,85,247,.45);color:#d8b4fe}
+.chip.Sentinel{background:rgba(59,130,246,.18);border-color:rgba(59,130,246,.45);color:#93c5fd}
+
+/* Sidebar */
+.side{background:linear-gradient(180deg,rgba(18,26,39,.88),rgba(9,13,20,.93));border:1px solid var(--line);border-top:2px solid rgba(0,240,255,.42);border-radius:var(--r3);padding:22px 20px;display:flex;flex-direction:column;gap:16px;backdrop-filter:blur(18px);box-shadow:0 22px 52px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.panel-title{font-family:'Chakra Petch',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:13px 15px}
+.stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);font-weight:700}
+.stat-v{font-family:'Chakra Petch',sans-serif;font-size:1.7rem;font-weight:700;margin-top:4px}
+.tracker-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:480px){.tracker-acts{grid-template-columns:1fr}}
+.btn{padding:10px 11px;border-radius:var(--r1);background:var(--card);border:1px solid var(--line);font-size:.78rem;font-weight:700;text-align:center;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:#26354a;border-color:var(--line-r)}
+.btn.ok{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.38);color:#86efac}
+.btn.ok:hover:not(:disabled){background:rgba(34,197,94,.25);color:#fff}
+.btn.bad{background:rgba(255,70,85,.14);border-color:rgba(255,70,85,.38);color:#ff929b}
+.btn.bad:hover:not(:disabled){background:rgba(255,70,85,.25);color:#fff}
+.history{display:flex;flex-direction:column;gap:8px;max-height:410px;overflow-y:auto;padding-right:4px}
+.history::-webkit-scrollbar{width:6px}
+.history::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:999px}
+.h-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r1);padding:10px 12px}
+.h-left{display:flex;align-items:center;gap:10px}
+.num{width:26px;height:26px;border-radius:8px;background:rgba(255,70,85,.14);border:1px solid rgba(255,70,85,.28);display:grid;place-items:center;font-size:.74rem;font-weight:800;color:#ff9ba3;flex-shrink:0}
+.h-name{font-weight:700;font-size:.9rem}
+.empty{text-align:center;padding:28px 14px;color:var(--tx3);font-size:.84rem;border:1px dashed var(--line);border-radius:var(--r2)}
+
+/* How it works and footer */
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.step{background:linear-gradient(180deg,rgba(18,26,39,.7),rgba(9,13,20,.8));border:1px solid var(--line);border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(12px)}
+.step b{font-family:'Chakra Petch',sans-serif;font-size:.78rem;letter-spacing:.2em;color:var(--red-b)}
+.step h3{font-size:1rem;font-weight:800}
+.step p{font-size:.86rem;line-height:1.55;color:var(--tx2)}
+footer{text-align:center;color:var(--tx3);font-size:.76rem;line-height:1.6;padding-top:6px}
+
+/* Modal */
+.backdrop{position:fixed;inset:0;background:rgba(4,6,10,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.backdrop.open{display:flex}
+.modal{width:100%;max-width:780px;max-height:88vh;background:#101621;border:1px solid var(--line-r);border-radius:var(--r3);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.75)}
+.m-head,.m-tools,.m-foot{padding:14px 20px;display:flex;align-items:center;gap:10px}
+.m-head{justify-content:space-between;border-bottom:1px solid var(--line);padding:18px 20px}
+.m-title{font-family:'Chakra Petch',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.m-close{width:34px;height:34px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:1.1rem;display:grid;place-items:center}
+.m-close:hover{background:#273549}
+.m-tools{flex-wrap:wrap;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.search{flex:1;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:var(--r1);padding:9px 12px;color:var(--tx);font-size:.86rem}
+.search:focus{border-color:var(--red)}
+.m-body{padding:16px 20px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.rg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rg-title{display:flex;align-items:center;gap:8px}
+.rg-count{color:var(--tx3);font-size:.78rem}
+.role-btn{font-size:.74rem;font-weight:700;color:var(--tx2);padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.role-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.a-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:var(--r1);background:var(--card);border:1px solid rgba(34,197,94,.36);text-align:left;transition:background .14s,border-color .14s,opacity .14s}
+.a-card:hover{background:#233246}
+.a-card.locked{opacity:.48;border-color:var(--line);background:rgba(255,255,255,.02)}
+.a-name{font-size:.85rem;font-weight:700}
+.a-check{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:.75rem;font-weight:900;background:var(--green);color:#06210f;flex-shrink:0}
+.a-card.locked .a-check{background:rgba(255,255,255,.1);color:var(--tx3)}
+.m-foot{justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+.m-sum{font-size:.84rem;font-weight:700;color:var(--tx2)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#1b2534;border:1px solid var(--line-r);color:#fff;padding:10px 18px;border-radius:999px;font-size:.84rem;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){.orb,.spin{animation:none}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top bar -->
-    <header class="top-bar">
-      <div class="brand">
-        <div id="brandMark" class="brand-mark">
-          <img
-            id="valoLogoImg"
-            class="brand-logo-img"
-            src="https://img.icons8.com/color/96/valorant.png"
-            alt="Valorant Logo"
-          />
-          <span class="brand-logo-fallback" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M3 5L11.5 19H15.5L7 5H3Z" fill="#ff4655" />
-              <path d="M13.5 19L21 8.5V19H13.5Z" fill="#f8fafc" />
-            </svg>
-          </span>
-        </div>
-        <div class="brand-title">Valorant Agent Wheel</div>
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5L11.5 19H15.5L7 5H3Z" fill="#ff4655"/><path d="M13.5 19L21 8.5V19H13.5Z" fill="#f8fafc"/></svg>
       </div>
+      <div class="brand-text">Val // Wheel</div>
+    </div>
+    <div class="acts">
+      <button id="manageBtn" class="pill accent" type="button"><span>Manage Agents</span><span id="rosterBadge" class="badge">30/30</span></button>
+      <button id="muteBtn" class="pill" type="button">Sound: On</button>
+    </div>
+  </header>
 
-      <div class="top-actions">
-        <button id="manageAgentsBtn" class="btn-pill accent" type="button">
-          <span>Manage Agents</span>
-          <span id="rosterCountBadge" class="roster-count-badge">30/30</span>
-        </button>
-        <button id="muteBtn" class="btn-pill" type="button">Sound: On</button>
+  <section class="hero">
+    <p class="eyebrow">Fan-made agent randomizer</p>
+    <h1>Valorant Agent <em>Wheel</em></h1>
+    <p class="sub">Can't decide who to play? Spin the wheel, lock in the agent it picks, and take it into your next match.</p>
+  </section>
+
+  <main class="grid">
+    <section class="stage" aria-label="Agent wheel">
+      <button id="spinBtn" class="spin" type="button">Spin The Wheel</button>
+      <div class="wheel-wrap">
+        <canvas id="wheel" role="img" aria-label="Agent selection wheel"></canvas>
+        <button id="hubBtn" class="hub" type="button" aria-label="Spin the wheel"><i></i></button>
+        <svg id="pointer" class="pointer" viewBox="0 0 48 48" aria-hidden="true"><polygon points="4,24 44,6 44,42" fill="#f5c518" stroke="#11161c" stroke-width="3" stroke-linejoin="round"/></svg>
       </div>
-    </header>
-
-    <!-- Main grid -->
-    <main class="main-grid">
-      <!-- Wheel stage -->
-      <section class="wheel-stage">
-        <button id="spinBtn" class="spin-btn" type="button">Spin The Wheel</button>
-
-        <div class="wheel-wrapper">
-          <canvas id="wheelCanvas"></canvas>
-
-          <button id="centerHubBtn" class="center-hub-btn" type="button" aria-label="Spin the wheel">
-            <span class="center-hub-dot"></span>
-          </button>
-
-          <svg id="wheelPointer" class="wheel-pointer" viewBox="0 0 48 48" aria-hidden="true">
-            <polygon points="4,24 44,6 44,42" fill="#f5c518" stroke="#11161c" stroke-width="3" stroke-linejoin="round" />
-          </svg>
+      <div id="winner" class="winner" aria-live="polite">
+        <div class="w-left">
+          <div id="wKick" class="w-kick">Ready</div>
+          <div class="w-row"><div id="wName" class="w-name">Spin to pick an agent</div><span id="wChip" class="chip" style="display:none"></span></div>
         </div>
-
-        <div id="winnerBanner" class="winner-banner">
-          <div class="winner-left">
-            <div id="winnerKicker" class="winner-kicker">Ready</div>
-            <div class="winner-name-row">
-              <div id="winnerName" class="winner-name">Spin to pick an agent</div>
-              <span id="winnerRoleChip" class="role-chip" style="display: none;"></span>
-            </div>
-          </div>
-          <div id="winnerStatus" class="winner-status">30 available</div>
-        </div>
-      </section>
-
-      <!-- Session sidebar -->
-      <aside class="tracker-panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Session</h2>
-        </div>
-
-        <div class="stats-row">
-          <div class="stat-card">
-            <div class="stat-label">Remaining</div>
-            <div id="remainingCount" class="stat-value">30</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Played</div>
-            <div id="playedCount" class="stat-value">0</div>
-          </div>
-        </div>
-
-        <div class="tracker-actions">
-          <button id="undoBtn" class="btn-action" type="button" disabled>Undo Last</button>
-          <button id="saveSessionBtn" class="btn-action primary" type="button">Save Session</button>
-          <button id="clearSessionBtn" class="btn-action danger" type="button">Clear Session</button>
-        </div>
-
-        <div id="historyList" class="history-list">
-          <div class="empty-state">No matches played yet</div>
-        </div>
-      </aside>
-    </main>
-  </div>
-
-  <!-- Manage Agents modal -->
-  <div id="rosterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rosterModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="rosterModalTitle" class="modal-title">Manage Agents</h3>
-        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close">&times;</button>
+        <div id="wStatus" class="w-status">30 available</div>
       </div>
+    </section>
 
-      <div class="modal-toolbar">
-        <input id="agentSearchInput" class="search-input" type="text" placeholder="Search agent or role..." />
-        <button id="selectAllBtn" class="btn-action primary" type="button">Select All</button>
-        <button id="clearAllBtn" class="btn-action danger" type="button">Clear All</button>
+    <aside class="side" aria-label="Session">
+      <h2 class="panel-title">Session</h2>
+      <div class="stats">
+        <div class="stat"><div class="stat-l">Remaining</div><div id="remaining" class="stat-v">30</div></div>
+        <div class="stat"><div class="stat-l">Played</div><div id="played" class="stat-v">0</div></div>
       </div>
-
-      <div id="rosterModalBody" class="modal-body"></div>
-
-      <div class="modal-footer">
-        <span id="modalSelectionSummary" style="font-size: 0.84rem; font-weight: 700; color: var(--text-secondary);">
-          30 of 30 unlocked
-        </span>
-        <button id="doneModalBtn" class="btn-pill accent" type="button">Done</button>
+      <div class="tracker-acts">
+        <button id="undoBtn" class="btn" type="button" disabled>Undo Last</button>
+        <button id="saveBtn" class="btn ok" type="button">Save Session</button>
+        <button id="clearBtn" class="btn bad" type="button">Clear Session</button>
       </div>
+      <div id="history" class="history"><div class="empty">No matches played yet</div></div>
+    </aside>
+  </main>
+
+  <section class="how" aria-label="How it works">
+    <div class="step"><b>01</b><h3>Spin</h3><p>Press the button or the center of the wheel. The pointer on the right decides the winner.</p></div>
+    <div class="step"><b>02</b><h3>Play it</h3><p>That agent is yours for the match. It then leaves the wheel, so you never repeat an agent.</p></div>
+    <div class="step"><b>03</b><h3>Switch roles</h3><p>The role you just played is dimmed on the next spin, so you never get the same role twice in a row.</p></div>
+    <div class="step"><b>04</b><h3>Lock agents</h3><p>Use Manage Agents to lock any agent you don't own or don't want to play. Your session saves automatically.</p></div>
+  </section>
+
+  <footer>Fan-made tool, not affiliated with or endorsed by Riot Games.<br/>VALORANT and its agent names are trademarks of Riot Games, Inc.</footer>
+</div>
+
+<div id="modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <div class="m-head">
+      <h3 id="mTitle" class="m-title">Manage Agents</h3>
+      <button id="closeBtn" class="m-close" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="m-tools">
+      <input id="searchInput" class="search" type="text" placeholder="Search agent or role..." aria-label="Search agents" />
+      <button id="allBtn" class="btn ok" type="button">Select All</button>
+      <button id="noneBtn" class="btn bad" type="button">Clear All</button>
+    </div>
+    <div id="mBody" class="m-body"></div>
+    <div class="m-foot">
+      <span id="mSummary" class="m-sum">30 of 30 unlocked</span>
+      <button id="doneBtn" class="pill accent" type="button">Done</button>
     </div>
   </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="position:relative;z-index:2;text-align:center;padding:20px;color:#fff">This page needs JavaScript to run the wheel.</p></noscript>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const PALETTE = ['#e51b32','#f39c12','#8e44ad','#2f80ed','#1e8e7e','#d9534f','#e08e55','#d6b665','#426b8c','#1d3557'];
+  const ROLE_ORDER = ['Duelist','Initiator','Controller','Sentinel'];
+  const ROLE_LABEL = { Duelist:'Duelists', Initiator:'Initiators', Controller:'Controllers', Sentinel:'Sentinels' };
 
-  <script>
-    (() => {
-      const SLICE_PALETTE = [
-        '#e51b32', '#f39c12', '#8e44ad', '#2f80ed', '#1e8e7e',
-        '#d9534f', '#e08e55', '#d6b665', '#426b8c', '#1d3557'
-      ];
+  // Edit this list when new agents are released.
+  const ROSTER = [
+    ['jett','Jett','Duelist'],['reyna','Reyna','Duelist'],['raze','Raze','Duelist'],['phoenix','Phoenix','Duelist'],
+    ['yoru','Yoru','Duelist'],['neon','Neon','Duelist'],['iso','Iso','Duelist'],['waylay','Waylay','Duelist'],['hush','Hush','Duelist'],
+    ['sova','Sova','Initiator'],['breach','Breach','Initiator'],['skye','Skye','Initiator'],['kayo','KAY/O','Initiator'],
+    ['fade','Fade','Initiator'],['gekko','Gekko','Initiator'],['tejo','Tejo','Initiator'],
+    ['brimstone','Brimstone','Controller'],['omen','Omen','Controller'],['viper','Viper','Controller'],['astra','Astra','Controller'],
+    ['harbor','Harbor','Controller'],['clove','Clove','Controller'],['miks','Miks','Controller'],
+    ['sage','Sage','Sentinel'],['cypher','Cypher','Sentinel'],['killjoy','Killjoy','Sentinel'],['chamber','Chamber','Sentinel'],
+    ['deadlock','Deadlock','Sentinel'],['vyse','Vyse','Sentinel'],['veto','Veto','Sentinel']
+  ].map(([id, name, role]) => ({ id, name, role }));
+  const MAP = new Map(ROSTER.map(a => [a.id, a]));
+  const TOTAL = ROSTER.length;
+  const TWO_PI = Math.PI * 2;
+  const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const ROLE_ORDER = ['Duelist', 'Initiator', 'Controller', 'Sentinel'];
+  const $ = id => document.getElementById(id);
+  const dom = {
+    canvas:$('wheel'), spin:$('spinBtn'), hub:$('hubBtn'), pointer:$('pointer'), winner:$('winner'),
+    wKick:$('wKick'), wName:$('wName'), wChip:$('wChip'), wStatus:$('wStatus'),
+    manage:$('manageBtn'), badge:$('rosterBadge'), mute:$('muteBtn'),
+    remaining:$('remaining'), played:$('played'), undo:$('undoBtn'), save:$('saveBtn'), clear:$('clearBtn'), history:$('history'),
+    modal:$('modal'), close:$('closeBtn'), done:$('doneBtn'), search:$('searchInput'), all:$('allBtn'), none:$('noneBtn'),
+    mBody:$('mBody'), mSummary:$('mSummary'), toast:$('toast'), fx:$('fx')
+  };
 
-      const ROLE_META = {
-        Duelist: { label: 'Duelists', color: '#ff4655' },
-        Initiator: { label: 'Initiators', color: '#2dd4bf' },
-        Controller: { label: 'Controllers', color: '#a855f7' },
-        Sentinel: { label: 'Sentinels', color: '#3b82f6' }
+  // ---------- Random helpers ----------
+  function rand() {
+    if (window.crypto && crypto.getRandomValues) {
+      const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296;
+    }
+    return Math.random();
+  }
+  const randInt = n => Math.floor(rand() * n);
+  function shuffle(items) {
+    const c = [...items];
+    for (let i = c.length - 1; i > 0; i--) { const j = randInt(i + 1); [c[i], c[j]] = [c[j], c[i]]; }
+    return c;
+  }
+  // Slice colors where no two neighbours (including last and first) match
+  function colorize(agents) {
+    const out = [];
+    let prev = null;
+    agents.forEach((agent, i) => {
+      const last = i === agents.length - 1;
+      const first = out.length ? out[0].color : null;
+      const choices = PALETTE.filter(c => c !== prev && (!last || c !== first));
+      const color = choices[randInt(choices.length)];
+      out.push({ ...agent, color });
+      prev = color;
+    });
+    return out;
+  }
+
+  // ---------- Storage: localStorage + IndexedDB backup, tab sync, conflict-safe saves ----------
+  const Store = (() => {
+    const LS_KEY = 'valorant_agent_roulette_state_v1';
+    const DB_NAME = 'ValorantAgentRouletteDB', STORE = 'roulette_state', IDB_KEY = 'current_state_v1';
+    const CHANNEL = 'valorant_agent_wheel_sync_v1';
+    const roles = new Set(ROLE_ORDER);
+    let dbPromise = null, channel = null;
+    const listeners = new Set();
+
+    const withTimeout = (p, ms, fallback) => Promise.race([p, new Promise(r => setTimeout(() => r(fallback), ms))]);
+
+    function validate(d) {
+      if (!d || typeof d !== 'object' || Array.isArray(d) || d.version !== 1) return null;
+      return {
+        version: 1,
+        updatedAt: Number.isFinite(d.updatedAt) && d.updatedAt >= 0 ? d.updatedAt : 0,
+        lockedAgentIds: Array.isArray(d.lockedAgentIds) ? [...new Set(d.lockedAgentIds.filter(id => MAP.has(id)))] : [],
+        shuffledOrder: Array.isArray(d.shuffledOrder)
+          ? d.shuffledOrder.filter(x => x && typeof x === 'object' && MAP.has(x.id))
+              .map(x => ({ id: x.id, color: PALETTE.includes(x.color) ? x.color : null })) // only palette colors are trusted
+          : [],
+        playedHistory: Array.isArray(d.playedHistory)
+          ? d.playedHistory.filter(x => x && typeof x === 'object' && MAP.has(x.id) && (x.previousRole == null || roles.has(x.previousRole)))
+          : [],
+        lastPickedRole: roles.has(d.lastPickedRole) ? d.lastPickedRole : null,
+        muted: d.muted === true,
+        writer: typeof d.writer === 'string' ? d.writer.slice(0, 40) : ''
       };
-
-      const MASTER_ROSTER = [
-        { id: 'jett', name: 'Jett', role: 'Duelist' },
-        { id: 'reyna', name: 'Reyna', role: 'Duelist' },
-        { id: 'raze', name: 'Raze', role: 'Duelist' },
-        { id: 'phoenix', name: 'Phoenix', role: 'Duelist' },
-        { id: 'yoru', name: 'Yoru', role: 'Duelist' },
-        { id: 'neon', name: 'Neon', role: 'Duelist' },
-        { id: 'iso', name: 'Iso', role: 'Duelist' },
-        { id: 'waylay', name: 'Waylay', role: 'Duelist' },
-        { id: 'hush', name: 'Hush', role: 'Duelist' },
-        { id: 'sova', name: 'Sova', role: 'Initiator' },
-        { id: 'breach', name: 'Breach', role: 'Initiator' },
-        { id: 'skye', name: 'Skye', role: 'Initiator' },
-        { id: 'kayo', name: 'KAY/O', role: 'Initiator' },
-        { id: 'fade', name: 'Fade', role: 'Initiator' },
-        { id: 'gekko', name: 'Gekko', role: 'Initiator' },
-        { id: 'tejo', name: 'Tejo', role: 'Initiator' },
-        { id: 'brimstone', name: 'Brimstone', role: 'Controller' },
-        { id: 'omen', name: 'Omen', role: 'Controller' },
-        { id: 'viper', name: 'Viper', role: 'Controller' },
-        { id: 'astra', name: 'Astra', role: 'Controller' },
-        { id: 'harbor', name: 'Harbor', role: 'Controller' },
-        { id: 'clove', name: 'Clove', role: 'Controller' },
-        { id: 'miks', name: 'Miks', role: 'Controller' },
-        { id: 'sage', name: 'Sage', role: 'Sentinel' },
-        { id: 'cypher', name: 'Cypher', role: 'Sentinel' },
-        { id: 'killjoy', name: 'Killjoy', role: 'Sentinel' },
-        { id: 'chamber', name: 'Chamber', role: 'Sentinel' },
-        { id: 'deadlock', name: 'Deadlock', role: 'Sentinel' },
-        { id: 'vyse', name: 'Vyse', role: 'Sentinel' },
-        { id: 'veto', name: 'Veto', role: 'Sentinel' }
-      ];
-
-      const MASTER_MAP = new Map(MASTER_ROSTER.map((a) => [a.id, a]));
-      const TOTAL_AGENTS = MASTER_ROSTER.length;
-
-      function randomFloat() {
-        if (window.crypto && window.crypto.getRandomValues) {
-          const arr = new Uint32Array(1);
-          window.crypto.getRandomValues(arr);
-          return arr[0] / 4294967296;
-        }
-        return Math.random();
-      }
-
-      function randomInt(maxExclusive) {
-        return Math.floor(randomFloat() * maxExclusive);
-      }
-
-      function shuffleArray(items) {
-        const copy = [...items];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = randomInt(i + 1);
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-      }
-
-      function assignNonAdjacentColors(agents) {
-        const colored = [];
-        let prevColor = null;
-        for (let i = 0; i < agents.length; i++) {
-          const isLast = i === agents.length - 1;
-          const firstColor = colored.length > 0 ? colored[0].color : null;
-          const choices = SLICE_PALETTE.filter(
-            (c) => c !== prevColor && (!isLast || c !== firstColor)
-          );
-          const picked = choices[randomInt(choices.length)] || SLICE_PALETTE[i % SLICE_PALETTE.length];
-          colored.push({ ...agents[i], color: picked });
-          prevColor = picked;
-        }
-        return colored;
-      }
-
-      // Persistent browser storage using localStorage with an IndexedDB backup
-      const BrowserStorage = (() => {
-        const LS_KEY = 'valorant_agent_roulette_state_v1';
-        const DB_NAME = 'ValorantAgentRouletteDB';
-        const STORE_NAME = 'roulette_state';
-        const IDB_KEY = 'current_state_v1';
-        let dbPromise = null;
-        let storageAvailable = false;
-
-        function testLocalStorage() {
+    }
+    // Total order on saves: timestamp first, writer id as tie-breaker, so two tabs that save in the
+    // same millisecond still agree on which save is "newer" and converge on the same state.
+    function cmp(a, b) {
+      return (a.updatedAt - b.updatedAt) || (a.writer < b.writer ? -1 : a.writer > b.writer ? 1 : 0);
+    }
+    function newest(...list) {
+      let best = null;
+      for (const v of list) if (v && (!best || cmp(v, best) > 0)) best = v;
+      return best;
+    }
+    function loadLS() {
+      try { const raw = localStorage.getItem(LS_KEY); return raw ? validate(JSON.parse(raw)) : null; }
+      catch { return null; }
+    }
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') { reject(new Error('IndexedDB unavailable')); return; }
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+          req.onblocked = () => reject(new Error('IndexedDB blocked'));
+        } catch (e) { reject(e); }
+      });
+      dbPromise.catch(() => { dbPromise = null; });
+      return dbPromise;
+    }
+    async function idbGet() {
+      try {
+        const db = await withTimeout(openDB(), 1500, null);
+        if (!db) return null;
+        const raw = await withTimeout(new Promise(res => {
           try {
-            const probe = '__val_wheel_probe__';
-            window.localStorage.setItem(probe, '1');
-            const ok = window.localStorage.getItem(probe) === '1';
-            window.localStorage.removeItem(probe);
-            return ok;
-          } catch {
-            return false;
-          }
-        }
-
-        function openDB() {
-          if (dbPromise) return dbPromise;
-          dbPromise = new Promise((resolve, reject) => {
-            if (typeof indexedDB === 'undefined') {
-              reject(new Error('IndexedDB unavailable'));
-              return;
-            }
-            try {
-              const req = indexedDB.open(DB_NAME, 1);
-              req.onupgradeneeded = () => {
-                const db = req.result;
-                if (!db.objectStoreNames.contains(STORE_NAME)) {
-                  db.createObjectStore(STORE_NAME);
-                }
-              };
-              req.onsuccess = () => resolve(req.result);
-              req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
-            } catch (err) {
-              reject(err);
-            }
-          });
-          return dbPromise;
-        }
-
-        function loadSync() {
-          storageAvailable = testLocalStorage();
-          if (!storageAvailable) return null;
+            const tx = db.transaction(STORE, 'readonly');
+            const rq = tx.objectStore(STORE).get(IDB_KEY);
+            rq.onsuccess = () => res(rq.result || null);
+            rq.onerror = () => res(null);
+            tx.onabort = () => res(null);
+          } catch { res(null); }
+        }), 1500, null);
+        return validate(raw);
+      } catch { return null; }
+    }
+    async function idbPut(payload, force) {
+      // One readwrite transaction = atomic "read newest, write only if ours is not older"
+      try {
+        const db = await withTimeout(openDB(), 1500, null);
+        if (!db) return 'failed';
+        return await withTimeout(new Promise(res => {
           try {
-            const raw = window.localStorage.getItem(LS_KEY);
-            return raw ? JSON.parse(raw) : null;
-          } catch {
-            return null;
-          }
-        }
+            const tx = db.transaction(STORE, 'readwrite');
+            const os = tx.objectStore(STORE);
+            let verdict = 'saved';
+            const g = os.get(IDB_KEY);
+            g.onsuccess = () => {
+              const cur = validate(g.result || null);
+              if (!force && cur && cmp(cur, payload) > 0) verdict = 'conflict';
+              else os.put(payload, IDB_KEY);
+            };
+            tx.oncomplete = () => res(verdict);
+            tx.onerror = () => res('failed');
+            tx.onabort = () => res('failed');
+          } catch { res('failed'); }
+        }), 1500, 'failed');
+      } catch { return 'failed'; }
+    }
+    async function loadNewest() { return newest(loadLS(), await idbGet()); }
 
-        async function loadAsyncBackup() {
-          try {
-            const db = await openDB();
-            const result = await new Promise((resolve) => {
-              const tx = db.transaction(STORE_NAME, 'readonly');
-              const req = tx.objectStore(STORE_NAME).get(IDB_KEY);
-              req.onsuccess = () => resolve(req.result || null);
-              req.onerror = () => resolve(null);
-            });
-            if (result) storageAvailable = true;
-            return result;
-          } catch {
-            return null;
-          }
-        }
-
-        async function save(payload) {
-          let lsOk = false;
-          let idbOk = false;
-
-          try {
-            window.localStorage.setItem(LS_KEY, JSON.stringify(payload));
-            lsOk = true;
-          } catch {
-            lsOk = false;
-          }
-
-          try {
-            const db = await openDB();
-            idbOk = await new Promise((resolve) => {
-              const tx = db.transaction(STORE_NAME, 'readwrite');
-              tx.objectStore(STORE_NAME).put(payload, IDB_KEY);
-              tx.oncomplete = () => resolve(true);
-              tx.onerror = () => resolve(false);
-            });
-          } catch {
-            idbOk = false;
-          }
-
-          storageAvailable = lsOk || idbOk;
-          return storageAvailable;
-        }
-
-        return { loadSync, loadAsyncBackup, save };
-      })();
-
-      // Synthesized Web Audio sound effects
-      const SoundFX = (() => {
-        let ctx = null;
-
-        function ensureCtx() {
-          if (!ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) ctx = new AudioCtx();
-          }
-          if (ctx && ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
-          }
-          return ctx;
-        }
-
-        function playTick(muted) {
-          if (muted) return;
-          const audio = ensureCtx();
-          if (!audio) return;
-          const now = audio.currentTime;
-          const osc = audio.createOscillator();
-          const gain = audio.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(760, now);
-          osc.frequency.exponentialRampToValueAtTime(220, now + 0.032);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-          osc.connect(gain);
-          gain.connect(audio.destination);
-          osc.start(now);
-          osc.stop(now + 0.038);
-        }
-
-        function playWinChime(muted) {
-          if (muted) return;
-          const audio = ensureCtx();
-          if (!audio) return;
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((freq, idx) => {
-            const now = audio.currentTime + idx * 0.075;
-            const osc = audio.createOscillator();
-            const gain = audio.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-            osc.connect(gain);
-            gain.connect(audio.destination);
-            osc.start(now);
-            osc.stop(now + 0.38);
-          });
-        }
-
-        return { playTick, playWinChime };
-      })();
-
-      const state = {
-        shuffledRoster: [],
-        lockedAgentIds: new Set(),
-        playedHistory: [],
-        availableAgents: [],
-        lastPickedRole: null,
-        rotation: 0,
-        isSpinning: false,
-        highlightedAgentId: null,
-        muted: false,
-        searchQuery: ''
-      };
-
-      const dom = {
-        brandMark: document.getElementById('brandMark'),
-        valoLogoImg: document.getElementById('valoLogoImg'),
-        canvas: document.getElementById('wheelCanvas'),
-        spinBtn: document.getElementById('spinBtn'),
-        centerHubBtn: document.getElementById('centerHubBtn'),
-        wheelPointer: document.getElementById('wheelPointer'),
-        winnerBanner: document.getElementById('winnerBanner'),
-        winnerKicker: document.getElementById('winnerKicker'),
-        winnerName: document.getElementById('winnerName'),
-        winnerRoleChip: document.getElementById('winnerRoleChip'),
-        winnerStatus: document.getElementById('winnerStatus'),
-        manageAgentsBtn: document.getElementById('manageAgentsBtn'),
-        rosterCountBadge: document.getElementById('rosterCountBadge'),
-        muteBtn: document.getElementById('muteBtn'),
-        remainingCount: document.getElementById('remainingCount'),
-        playedCount: document.getElementById('playedCount'),
-        undoBtn: document.getElementById('undoBtn'),
-        saveSessionBtn: document.getElementById('saveSessionBtn'),
-        clearSessionBtn: document.getElementById('clearSessionBtn'),
-        historyList: document.getElementById('historyList'),
-        rosterModal: document.getElementById('rosterModal'),
-        closeModalBtn: document.getElementById('closeModalBtn'),
-        doneModalBtn: document.getElementById('doneModalBtn'),
-        agentSearchInput: document.getElementById('agentSearchInput'),
-        selectAllBtn: document.getElementById('selectAllBtn'),
-        clearAllBtn: document.getElementById('clearAllBtn'),
-        rosterModalBody: document.getElementById('rosterModalBody'),
-        modalSelectionSummary: document.getElementById('modalSelectionSummary'),
-        toast: document.getElementById('toast')
-      };
-
-      function buildFreshShuffledRoster() {
-        state.shuffledRoster = assignNonAdjacentColors(shuffleArray(MASTER_ROSTER));
-      }
-
-      function syncAvailableAgents() {
-        const playedSet = new Set(state.playedHistory.map((entry) => entry.agent.id));
-        state.availableAgents = state.shuffledRoster.filter(
-          (agent) => !state.lockedAgentIds.has(agent.id) && !playedSet.has(agent.id)
-        );
-      }
-
-      function getEligibleAgents() {
-        if (!state.lastPickedRole) {
-          return { eligible: state.availableAgents, bypassed: false };
-        }
-        const nonCooldown = state.availableAgents.filter((a) => a.role !== state.lastPickedRole);
-        if (nonCooldown.length > 0) {
-          return { eligible: nonCooldown, bypassed: false };
-        }
-        return { eligible: state.availableAgents, bypassed: state.availableAgents.length > 0 };
-      }
-
-      function buildPayload() {
-        return {
-          version: 1,
-          updatedAt: Date.now(),
-          lockedAgentIds: [...state.lockedAgentIds],
-          shuffledOrder: state.shuffledRoster.map((a) => ({ id: a.id, color: a.color })),
-          playedHistory: state.playedHistory.map((item) => ({
-            id: item.agent.id,
-            previousRole: item.previousRole || null
-          })),
-          lastPickedRole: state.lastPickedRole || null
+    function getChannel() {
+      if (channel || typeof BroadcastChannel === 'undefined') return channel;
+      try {
+        channel = new BroadcastChannel(CHANNEL);
+        channel.onmessage = e => {
+          const m = e && e.data;
+          if (m && typeof m === 'object') listeners.forEach(l => { try { l(m); } catch {} });
         };
+      } catch { channel = null; }
+      return channel;
+    }
+    function subscribe(l) { getChannel(); listeners.add(l); }
+    function post(m) { const c = getChannel(); if (c) { try { c.postMessage(m); } catch {} } }
+
+    // Never throws. localStorage check-and-write happens in one synchronous step (no await between the
+    // check and the write), and IndexedDB does it inside one transaction, so two tabs cannot interleave.
+    // A save never overwrites a newer one (unless force); on conflict the caller adopts the newer state.
+    async function save(payload, { force = false } = {}) {
+      try {
+        let ls = false;
+        try {
+          const cur = loadLS();
+          if (!force && cur && cmp(cur, payload) > 0) return { ok: false, reason: 'conflict' };
+          localStorage.setItem(LS_KEY, JSON.stringify(payload));
+          ls = true;
+        } catch { /* localStorage blocked or full: rely on IndexedDB */ }
+        const idb = await idbPut(payload, force);
+        if (idb === 'conflict') return { ok: false, reason: 'conflict' };
+        const ok = ls || idb === 'saved';
+        if (ok) post({ type: 'state_updated', payload });
+        return { ok, reason: ok ? 'saved' : 'blocked' };
+      } catch { return { ok: false, reason: 'error' }; }
+    }
+    return { LS_KEY, validate, cmp, loadNewest, save, subscribe };
+  })();
+
+  // ---------- Sound ----------
+  const SFX = (() => {
+    let ctx = null;
+    function audio() {
+      if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(a, type, f1, f2, t0, dur, vol, attack) {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f1, t0);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+      if (attack) { g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(vol, t0 + attack); }
+      else g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t0); o.stop(t0 + dur + 0.005);
+    }
+    return {
+      tick(muted) { if (muted) return; const a = audio(); if (a) tone(a, 'triangle', 760, 220, a.currentTime, 0.035, 0.14, 0); },
+      win(muted) {
+        if (muted) return; const a = audio(); if (!a) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(a, 'sine', f, 0, a.currentTime + i * 0.075, 0.36, 0.14, 0.02));
+      }
+    };
+  })();
+
+  // ---------- Confetti ----------
+  const FX = (() => {
+    const c = dom.fx, x = c.getContext('2d');
+    let parts = [], raf = 0;
+    function step() {
+      x.clearRect(0, 0, c.width, c.height);
+      parts = parts.filter(p => p.life < p.max);
+      parts.forEach(p => {
+        p.life++; p.vy += 0.25; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        x.save();
+        x.globalAlpha = Math.max(0, 1 - p.life / p.max);
+        x.translate(p.x, p.y); x.rotate(p.r);
+        x.fillStyle = p.color; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        x.restore();
+      });
+      if (parts.length) raf = requestAnimationFrame(step);
+      else { raf = 0; x.clearRect(0, 0, c.width, c.height); }
+    }
+    function burst() {
+      if (REDUCED) return;
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cx = c.width / 2, cy = c.height * 0.4;
+      parts = Array.from({ length: 110 }, () => {
+        const a = rand() * TWO_PI, s = 4 + rand() * 9;
+        return { x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4, w: 5 + rand() * 6, h: 3 + rand() * 5,
+                 r: rand() * TWO_PI, vr: (rand() - 0.5) * 0.4, life: 0, max: 70 + rand() * 50, color: PALETTE[randInt(PALETTE.length)] };
+      });
+      if (!raf) raf = requestAnimationFrame(step);
+    }
+    return { burst };
+  })();
+
+  // ---------- State ----------
+  const TAB_ID = Math.floor(rand() * 1e9).toString(36) + Date.now().toString(36);
+  const state = {
+    roster: [], locked: new Set(), played: [], available: [],
+    lastRole: null, lastSavedAt: 0, lastWriter: '', rotation: 0,
+    spinning: false, highlightId: null, spinToken: 0,
+    muted: false, query: '', pendingSync: false, dirty: false
+  };
+  let finalizeTimer = null, toastTimer = null, pointerTimer = null, lastFocus = null;
+
+  function freshRoster() { state.roster = colorize(shuffle(ROSTER)); }
+  function syncAvailable() {
+    const playedIds = new Set(state.played.map(p => p.agent.id));
+    state.available = state.roster.filter(a => !state.locked.has(a.id) && !playedIds.has(a.id));
+  }
+  function eligible() {
+    if (!state.lastRole) return { list: state.available, bypassed: false };
+    const list = state.available.filter(a => a.role !== state.lastRole);
+    if (list.length) return { list, bypassed: false };
+    return { list: state.available, bypassed: state.available.length > 0 };
+  }
+  function emptyMsg() {
+    return state.locked.size >= TOTAL
+      ? { title: 'All Agents Locked', sub: 'Unlock agents in Manage Agents' }
+      : { title: 'All Unlocked Agents Played', sub: 'Clear Session or Unlock More Agents' };
+  }
+  function cancelFinalize() {
+    state.spinToken++;
+    if (finalizeTimer !== null) { clearTimeout(finalizeTimer); finalizeTimer = null; }
+  }
+
+  const lastSaved = () => ({ updatedAt: state.lastSavedAt, writer: state.lastWriter });
+  function buildPayload() {
+    return {
+      version: 1,
+      writer: TAB_ID,
+      updatedAt: Math.max(Date.now(), state.lastSavedAt + 1),
+      lockedAgentIds: [...state.locked],
+      shuffledOrder: state.roster.map(a => ({ id: a.id, color: a.color })),
+      playedHistory: state.played.map(p => ({ id: p.agent.id, previousRole: p.previousRole || null })),
+      lastPickedRole: state.lastRole || null,
+      muted: state.muted
+    };
+  }
+
+  // Saves run one at a time; each builds its payload when it actually runs, so the newest state always wins.
+  let saveChain = Promise.resolve();
+  function queueSave(opts) {
+    state.dirty = true;
+    const task = saveChain.then(async () => {
+      const payload = buildPayload();
+      const res = await Store.save(payload, opts);
+      if (res.ok) { if (Store.cmp(payload, lastSaved()) > 0) { state.lastSavedAt = payload.updatedAt; state.lastWriter = TAB_ID; } }
+      else if (res.reason === 'conflict') {
+        // Another tab saved something newer in between: adopt it instead of overwriting it
+        const latest = await Store.loadNewest();
+        if (latest && Store.cmp(latest, lastSaved()) > 0) {
+          if (state.spinning) state.pendingSync = true;
+          else { applySaved(latest); UI.toast('Synced newer session from another tab'); }
+        }
+      }
+      return res;
+    }).catch(() => ({ ok: false, reason: 'error' }));
+    saveChain = task;
+    return task;
+  }
+
+  function applySaved(data) {
+    const v = Store.validate(data);
+    if (!v) return false;
+    if (state.spinning) { state.pendingSync = true; return false; }
+
+    state.locked = new Set(v.lockedAgentIds);
+    state.muted = v.muted;
+    UI.renderMute();
+
+    const seen = new Set(), order = [];
+    v.shuffledOrder.forEach(item => {
+      if (seen.has(item.id)) return;
+      seen.add(item.id);
+      order.push({ ...MAP.get(item.id), color: item.color });
+    });
+    ROSTER.forEach(a => { if (!seen.has(a.id)) order.push({ ...a, color: null }); });
+    const colorsOk = order.every((a, i) => a.color && a.color !== order[(i + 1) % order.length].color);
+    state.roster = colorsOk ? order : colorize(order);
+
+    state.played = v.playedHistory.map(h => ({ agent: MAP.get(h.id), previousRole: h.previousRole || null }));
+    state.lastRole = v.lastPickedRole || (state.played.length ? state.played[state.played.length - 1].agent.role : null);
+    if (Store.cmp(v, lastSaved()) > 0) { state.lastSavedAt = v.updatedAt; state.lastWriter = v.writer; }
+    state.highlightId = null;
+
+    syncAvailable();
+    if (state.played.length) showWinner('Last Pick', state.played[state.played.length - 1].agent);
+    else resetBanner();
+    UI.renderAll();
+    Wheel.draw();
+    return true;
+  }
+
+  function onIncoming(raw) {
+    const v = Store.validate(raw);
+    if (!v || Store.cmp(v, lastSaved()) <= 0) return;      // also drops the duplicate from the second sync channel
+    if (state.spinning) { state.pendingSync = true; UI.toast('Another tab updated the session. Syncing after this spin.'); return; }
+    applySaved(v);
+    UI.toast('Synced from another tab');
+  }
+
+  // ---------- Wheel ----------
+  const Wheel = (() => {
+    const ctx = dom.canvas.getContext('2d');
+    let size = 500;
+    function resize() {
+      const rect = dom.canvas.parentElement.getBoundingClientRect();
+      size = Math.max(240, Math.floor(rect.width));
+      const dpr = window.devicePixelRatio || 1;
+      dom.canvas.width = Math.floor(size * dpr);
+      dom.canvas.height = Math.floor(size * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    function draw() {
+      const c = size / 2, rimO = c - 2, rimI = c - 18, R = rimI - 2;
+      const agents = state.available;
+      const { bypassed } = eligible();
+      ctx.clearRect(0, 0, size, size);
+
+      // Rim with chasing lights
+      ctx.save();
+      const rg = ctx.createRadialGradient(c, c, rimI, c, c, rimO);
+      rg.addColorStop(0, '#1d2634'); rg.addColorStop(1, '#0a0e14');
+      ctx.beginPath(); ctx.arc(c, c, rimO, 0, TWO_PI);
+      ctx.fillStyle = rg; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,70,85,.5)'; ctx.stroke();
+      const LIGHTS = 32, lstep = TWO_PI / LIGHTS;
+      const phase = Math.floor(Math.abs(state.rotation) / lstep) % 2;
+      const lr = Math.max(2.2, size * 0.0078), lrad = (rimO + rimI) / 2;
+      for (let k = 0; k < LIGHTS; k++) {
+        const on = (k + phase) % 2 === 0;
+        ctx.beginPath();
+        ctx.arc(c + Math.cos(k * lstep) * lrad, c + Math.sin(k * lstep) * lrad, lr, 0, TWO_PI);
+        ctx.fillStyle = on ? '#ffd166' : 'rgba(255,255,255,.16)';
+        ctx.shadowColor = on ? 'rgba(255,209,102,.9)' : 'transparent';
+        ctx.shadowBlur = on ? 8 : 0;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Dark disc behind the slices
+      ctx.save();
+      ctx.beginPath(); ctx.arc(c, c, R + 1, 0, TWO_PI);
+      ctx.fillStyle = '#0c1015'; ctx.fill();
+      ctx.restore();
+
+      if (!agents.length) {
+        const m = emptyMsg();
+        ctx.save();
+        ctx.beginPath(); ctx.arc(c, c, R, 0, TWO_PI);
+        ctx.fillStyle = '#18212b'; ctx.fill();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#9aa7b8'; ctx.font = `700 ${Math.max(14, size * 0.04)}px Inter, sans-serif`;
+        ctx.fillText(m.title, c, c - 12);
+        ctx.fillStyle = '#6c7a8c'; ctx.font = `500 ${Math.max(11, size * 0.028)}px Inter, sans-serif`;
+        ctx.fillText(m.sub, c, c + 16);
+        ctx.restore();
+        return;
       }
 
-      function applySavedPayload(data) {
-        if (!data || typeof data !== 'object') return;
+      const sa = TWO_PI / agents.length;
+      const fs = Math.max(10, Math.min(18, Math.floor(size * 0.045 * (18 / Math.max(12, agents.length)))));
+      const gloss = ctx.createRadialGradient(c, c, R * 0.12, c, c, R);
+      gloss.addColorStop(0, 'rgba(0,0,0,.3)'); gloss.addColorStop(0.55, 'rgba(0,0,0,0)'); gloss.addColorStop(1, 'rgba(255,255,255,.12)');
 
-        if (Array.isArray(data.lockedAgentIds)) {
-          state.lockedAgentIds = new Set(data.lockedAgentIds.filter((id) => MASTER_MAP.has(id)));
-        }
+      agents.forEach((agent, i) => {
+        const a0 = state.rotation + i * sa, a1 = a0 + sa, mid = a0 + sa / 2;
+        const hl = state.highlightId === agent.id;
+        const dim = !!(state.lastRole && !bypassed && agent.role === state.lastRole);
 
-        if (Array.isArray(data.shuffledOrder) && data.shuffledOrder.length > 0) {
-          const seen = new Set();
-          const rebuilt = [];
-          for (const item of data.shuffledOrder) {
-            const master = MASTER_MAP.get(item.id);
-            if (master && !seen.has(master.id)) {
-              seen.add(master.id);
-              rebuilt.push({
-                ...master,
-                color: item.color || SLICE_PALETTE[rebuilt.length % SLICE_PALETTE.length]
-              });
-            }
-          }
-          for (const master of MASTER_ROSTER) {
-            if (!seen.has(master.id)) {
-              rebuilt.push({
-                ...master,
-                color: SLICE_PALETTE[rebuilt.length % SLICE_PALETTE.length]
-              });
-            }
-          }
-          state.shuffledRoster = rebuilt;
-        }
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, R, a0, a1); ctx.closePath();
+        ctx.fillStyle = agent.color; ctx.fill();
+        ctx.fillStyle = gloss; ctx.fill();
+        if (dim && !hl) { ctx.fillStyle = 'rgba(10,14,20,.62)'; ctx.fill(); }
+        if (hl) { ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fill(); }
+        ctx.lineWidth = hl ? 3 : 1.25;
+        ctx.strokeStyle = hl ? '#fff' : 'rgba(10,14,20,.55)';
+        ctx.stroke();
+        ctx.restore();
 
-        if (Array.isArray(data.playedHistory)) {
-          state.playedHistory = data.playedHistory
-            .map((entry) => {
-              const master = MASTER_MAP.get(entry.id);
-              return master ? { agent: master, previousRole: entry.previousRole || null } : null;
-            })
-            .filter(Boolean);
-        }
+        ctx.save();
+        ctx.translate(c, c); ctx.rotate(mid);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.font = `800 ${fs}px Inter, sans-serif`;
+        ctx.fillStyle = dim && !hl ? 'rgba(255,255,255,.42)' : '#fff';
+        ctx.shadowColor = 'rgba(0,0,0,.72)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+        ctx.fillText(agent.name, R - 14, 0);
+        ctx.restore();
+      });
 
-        state.lastPickedRole =
-          typeof data.lastPickedRole === 'string' && ROLE_META[data.lastPickedRole]
-            ? data.lastPickedRole
-            : state.playedHistory.length > 0
-              ? state.playedHistory[state.playedHistory.length - 1].agent.role
-              : null;
+      // Center cap hides the slice tips under the hub button
+      ctx.save();
+      ctx.beginPath(); ctx.arc(c, c, size * 0.09, 0, TWO_PI);
+      ctx.fillStyle = '#0c1015'; ctx.fill();
+      ctx.restore();
+    }
+    return { resize, draw };
+  })();
 
-        syncAvailableAgents();
-        UIController.resetBannerToIdle();
-        UIController.renderAll();
-        WheelRenderer.draw();
+  function tickPointer() {
+    dom.pointer.classList.add('tick');
+    clearTimeout(pointerTimer);
+    pointerTimer = setTimeout(() => dom.pointer.classList.remove('tick'), 65);
+  }
+
+  // ---------- Banner ----------
+  function showWinner(kicker, agent) {
+    dom.winner.classList.add('active');
+    dom.winner.dataset.role = agent.role;
+    dom.wKick.textContent = kicker;
+    dom.wName.textContent = agent.name;
+    dom.wChip.textContent = agent.role;
+    dom.wChip.className = `chip ${agent.role}`;
+    dom.wChip.style.display = 'inline-flex';
+    dom.wStatus.textContent = `${state.available.length} available`;
+  }
+  function resetBanner() {
+    dom.winner.classList.remove('active');
+    delete dom.winner.dataset.role;
+    dom.wKick.textContent = 'Ready';
+    dom.wName.textContent = state.available.length ? 'Spin to pick an agent' : emptyMsg().title;
+    dom.wChip.style.display = 'none';
+    dom.wStatus.textContent = `${state.available.length} available`;
+  }
+
+  // ---------- Spin ----------
+  function spin() {
+    if (state.spinning || dom.modal.classList.contains('open')) return;
+    const n = state.available.length;
+    if (!n) { const m = emptyMsg(); UI.toast(`${m.title}! ${m.sub}.`); return; }
+    const { list, bypassed } = eligible();
+    if (!list.length) { UI.toast('No eligible agents remaining!'); return; }
+
+    state.spinning = true;
+    const token = ++state.spinToken;
+    UI.renderControls();
+
+    dom.winner.classList.remove('active');
+    delete dom.winner.dataset.role;
+    dom.wKick.textContent = bypassed ? 'Role Bypassed' : 'Spinning';
+    dom.wName.textContent = 'Selecting agent...';
+    dom.wChip.style.display = 'none';
+    dom.wStatus.textContent = `${list.length} eligible`;
+
+    const chosen = list[randInt(list.length)];
+    const idx = Math.max(0, state.available.findIndex(a => a.id === chosen.id));
+    const sa = TWO_PI / n;
+    const target = (idx + 0.15 + rand() * 0.7) * sa;            // a point inside the chosen slice
+    const desired = (TWO_PI - (target % TWO_PI)) % TWO_PI;        // pointer sits at angle 0 (right side)
+    const current = ((state.rotation % TWO_PI) + TWO_PI) % TWO_PI;
+    const delta = (desired - current + TWO_PI) % TWO_PI;
+    const start = state.rotation;
+    const total = (5 + randInt(4)) * TWO_PI + delta;
+    const duration = 4200 + rand() * 1000;
+    const t0 = performance.now();
+    let lastIdx = -1;
+
+    function frame(now) {
+      if (token !== state.spinToken) return;
+      const p = Math.min(1, (now - t0) / duration);
+      state.rotation = start + total * (1 - Math.pow(1 - p, 4));
+      const norm = (TWO_PI - (((state.rotation % TWO_PI) + TWO_PI) % TWO_PI)) % TWO_PI;
+      const cur = Math.floor(norm / sa) % n;
+      if (cur !== lastIdx) {
+        if (lastIdx !== -1) { SFX.tick(state.muted); tickPointer(); }
+        lastIdx = cur;
+      }
+      Wheel.draw();
+      if (p < 1) requestAnimationFrame(frame);
+      else finalizeSpin(chosen, token);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function finalizeSpin(agent, token) {
+    if (token !== state.spinToken || !state.spinning) return;
+    state.highlightId = agent.id;
+    Wheel.draw();
+    SFX.win(state.muted);
+    FX.burst();
+    showWinner('Lock In Agent', agent);
+    dom.wStatus.textContent = 'Removing from wheel...';
+
+    finalizeTimer = setTimeout(async () => {
+      finalizeTimer = null;
+      if (token !== state.spinToken) return;
+
+      // If another tab saved during the spin, adopt the newer session instead of overwriting it
+      let newer = null;
+      if (state.pendingSync) newer = await Store.loadNewest();
+      if (token !== state.spinToken) return;
+      state.spinning = false;
+      state.highlightId = null;
+      state.pendingSync = false;
+      if (newer && Store.cmp(newer, lastSaved()) > 0) {
+        applySaved(newer);
+        UI.toast('Synced newer session from another tab');
+        return;
       }
 
-      async function persistAllState() {
-        return await BrowserStorage.save(buildPayload());
+      state.played.push({ agent, previousRole: state.lastRole });
+      state.lastRole = agent.role;
+      syncAvailable();
+      showWinner('Last Pick', agent);
+      UI.renderAll();
+      Wheel.draw();
+      queueSave();
+    }, 1000);
+  }
+
+  // ---------- UI ----------
+  const UI = {
+    toast(msg) {
+      dom.toast.textContent = msg;
+      dom.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2600);
+    },
+    renderMute() { dom.mute.textContent = state.muted ? 'Sound: Muted' : 'Sound: On'; },
+    renderControls() {
+      const none = state.available.length === 0;
+      dom.spin.disabled = state.spinning || none;
+      dom.hub.disabled = state.spinning || none;
+      dom.undo.disabled = state.spinning || state.played.length === 0;
+      dom.save.disabled = state.spinning;
+      dom.clear.disabled = state.spinning;
+      dom.manage.disabled = state.spinning;
+    },
+    renderStats() {
+      dom.badge.textContent = `${TOTAL - state.locked.size}/${TOTAL}`;
+      dom.remaining.textContent = state.available.length;
+      dom.played.textContent = state.played.length;
+      if (!state.spinning && !state.highlightId) dom.wStatus.textContent = `${state.available.length} available`;
+      if (!state.played.length) { dom.history.innerHTML = '<div class="empty">No matches played yet</div>'; return; }
+      dom.history.innerHTML = [...state.played].reverse().map((e, i) => `
+        <div class="h-item">
+          <div class="h-left"><span class="num">#${state.played.length - i}</span><span class="h-name">${e.agent.name}</span></div>
+          <span class="chip ${e.agent.role}">${e.agent.role}</span>
+        </div>`).join('');
+    },
+    renderModal() {
+      // Remember which card/button had focus so keyboard users keep their place after the re-render
+      const ae = document.activeElement;
+      let focusSel = null;
+      if (ae && dom.mBody.contains(ae)) {
+        if (ae.dataset.agentId) focusSel = `[data-agent-id="${ae.dataset.agentId}"]`;
+        else if (ae.dataset.toggleRole) focusSel = `[data-toggle-role="${ae.dataset.toggleRole}"]`;
       }
-
-      // Canvas wheel renderer
-      const WheelRenderer = (() => {
-        const ctx = dom.canvas.getContext('2d');
-        let size = 500;
-
-        function resize() {
-          const rect = dom.canvas.parentElement.getBoundingClientRect();
-          size = Math.max(240, Math.floor(rect.width));
-          const dpr = window.devicePixelRatio || 1;
-          dom.canvas.width = Math.floor(size * dpr);
-          dom.canvas.height = Math.floor(size * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          draw();
-        }
-
-        function draw() {
-          const cx = size / 2;
-          const cy = size / 2;
-          const outerRadius = size / 2 - 6;
-          const agents = state.availableAgents;
-          const { bypassed } = getEligibleAgents();
-
-          ctx.clearRect(0, 0, size, size);
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, outerRadius + 4, 0, Math.PI * 2);
-          ctx.fillStyle = '#0c1015';
-          ctx.fill();
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = 'rgba(255, 70, 85, 0.35)';
-          ctx.stroke();
-          ctx.restore();
-
-          if (agents.length === 0) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(cx, cy, outerRadius - 2, 0, Math.PI * 2);
-            ctx.fillStyle = '#18212b';
-            ctx.fill();
-            ctx.fillStyle = '#9aa7b8';
-            ctx.font = `700 ${Math.max(14, size * 0.04)}px Inter, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('No Agents Left', cx, cy - 12);
-            ctx.fillStyle = '#6c7a8c';
-            ctx.font = `500 ${Math.max(11, size * 0.028)}px Inter, sans-serif`;
-            ctx.fillText('Clear Session or Unlock Agents', cx, cy + 16);
-            ctx.restore();
-            return;
-          }
-
-          const sliceAngle = (Math.PI * 2) / agents.length;
-          const fontSize = Math.max(
-            10,
-            Math.min(18, Math.floor((size * 0.045) * (18 / Math.max(12, agents.length))))
-          );
-
-          agents.forEach((agent, i) => {
-            const startAngle = state.rotation + i * sliceAngle;
-            const endAngle = startAngle + sliceAngle;
-            const midAngle = startAngle + sliceAngle / 2;
-            const isCooldownDimmed = Boolean(
-              state.lastPickedRole && !bypassed && agent.role === state.lastPickedRole
-            );
-            const isHighlighted = state.highlightedAgentId === agent.id;
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.arc(cx, cy, outerRadius - 2, startAngle, endAngle);
-            ctx.closePath();
-            ctx.fillStyle = agent.color;
-            ctx.fill();
-
-            if (isCooldownDimmed && !isHighlighted) {
-              ctx.fillStyle = 'rgba(10, 14, 20, 0.62)';
-              ctx.fill();
-            }
-
-            if (isHighlighted) {
-              ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
-              ctx.fill();
-            }
-
-            ctx.lineWidth = isHighlighted ? 3 : 1.25;
-            ctx.strokeStyle = isHighlighted ? '#ffffff' : 'rgba(10, 14, 20, 0.55)';
-            ctx.stroke();
-            ctx.restore();
-
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(midAngle);
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'middle';
-            ctx.font = `800 ${fontSize}px Inter, sans-serif`;
-            ctx.fillStyle = isCooldownDimmed && !isHighlighted ? 'rgba(255, 255, 255, 0.42)' : '#ffffff';
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
-            ctx.shadowBlur = 4;
-            ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = 1;
-            ctx.fillText(agent.name, outerRadius - 16, 0);
-            ctx.restore();
-          });
-        }
-
-        return { resize, draw };
-      })();
-
-      let pointerTimeout = null;
-
-      function triggerPointerTick() {
-        dom.wheelPointer.classList.add('tick');
-        clearTimeout(pointerTimeout);
-        pointerTimeout = setTimeout(() => {
-          dom.wheelPointer.classList.remove('tick');
-        }, 65);
-      }
-
-      // Spin animation with role-cooldown awareness and slice ticks
-      function spinWheel() {
-        if (state.isSpinning) return;
-        if (state.availableAgents.length === 0) {
-          UIController.showToast('No agents remaining! Clear Session or unlock agents.');
-          return;
-        }
-
-        const { eligible, bypassed } = getEligibleAgents();
-        state.isSpinning = true;
-        UIController.renderControls();
-
-        dom.winnerBanner.classList.remove('active');
-        dom.winnerKicker.textContent = bypassed ? 'Role Bypassed' : 'Spinning';
-        dom.winnerName.textContent = 'Selecting agent...';
-        dom.winnerRoleChip.style.display = 'none';
-        dom.winnerStatus.textContent = `${eligible.length} eligible`;
-
-        const chosenAgent = eligible[randomInt(eligible.length)];
-        const targetIndex = state.availableAgents.findIndex((a) => a.id === chosenAgent.id);
-
-        const sliceAngle = (Math.PI * 2) / state.availableAgents.length;
-        const safeOffset = 0.15 + randomFloat() * 0.7;
-        const targetSliceAngle = (targetIndex + safeOffset) * sliceAngle;
-
-        const twoPi = Math.PI * 2;
-        const desiredMod = (twoPi - (targetSliceAngle % twoPi)) % twoPi;
-        const currentMod = ((state.rotation % twoPi) + twoPi) % twoPi;
-        const deltaToDesired = (desiredMod - currentMod + twoPi) % twoPi;
-        const fullSpins = 5 + randomInt(4);
-        const startRotation = state.rotation;
-        const totalDelta = fullSpins * twoPi + deltaToDesired;
-
-        const duration = 4200 + randomFloat() * 1000;
-        const startTime = performance.now();
-        let lastSliceIdx = -1;
-
-        function easeOutQuart(t) {
-          return 1 - Math.pow(1 - t, 4);
-        }
-
-        function frame(now) {
-          const elapsed = now - startTime;
-          const progress = Math.min(1, elapsed / duration);
-          const eased = easeOutQuart(progress);
-          state.rotation = startRotation + totalDelta * eased;
-
-          const normAngle = (twoPi - (((state.rotation % twoPi) + twoPi) % twoPi)) % twoPi;
-          const currentSliceIdx = Math.floor(normAngle / sliceAngle) % state.availableAgents.length;
-          if (currentSliceIdx !== lastSliceIdx) {
-            if (lastSliceIdx !== -1) {
-              SoundFX.playTick(state.muted);
-              triggerPointerTick();
-            }
-            lastSliceIdx = currentSliceIdx;
-          }
-
-          WheelRenderer.draw();
-
-          if (progress < 1) {
-            requestAnimationFrame(frame);
-          } else {
-            finalizeSpin(chosenAgent);
-          }
-        }
-
-        requestAnimationFrame(frame);
-      }
-
-      function finalizeSpin(chosenAgent) {
-        state.highlightedAgentId = chosenAgent.id;
-        WheelRenderer.draw();
-        SoundFX.playWinChime(state.muted);
-
-        dom.winnerBanner.classList.add('active');
-        dom.winnerKicker.textContent = 'Lock In Agent';
-        dom.winnerName.textContent = chosenAgent.name;
-        dom.winnerRoleChip.textContent = chosenAgent.role;
-        dom.winnerRoleChip.className = `role-chip ${chosenAgent.role}`;
-        dom.winnerRoleChip.style.display = 'inline-flex';
-        dom.winnerStatus.textContent = 'Removing from wheel...';
-
-        setTimeout(() => {
-          const prevRole = state.lastPickedRole;
-          state.playedHistory.push({ agent: chosenAgent, previousRole: prevRole });
-          state.lastPickedRole = chosenAgent.role;
-          state.highlightedAgentId = null;
-          state.isSpinning = false;
-
-          syncAvailableAgents();
-          dom.winnerStatus.textContent = 'Removed for this session';
-          UIController.renderAll();
-          WheelRenderer.draw();
-          persistAllState();
-        }, 1000);
-      }
-
-      let toastTimer = null;
-
-      const UIController = {
-        showToast(message) {
-          dom.toast.textContent = message;
-          dom.toast.classList.add('show');
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(() => {
-            dom.toast.classList.remove('show');
-          }, 2300);
-        },
-
-        updateMuteUI() {
-          dom.muteBtn.textContent = state.muted ? 'Sound: Muted' : 'Sound: On';
-        },
-
-        renderControls() {
-          const noAgents = state.availableAgents.length === 0;
-          dom.spinBtn.disabled = state.isSpinning || noAgents;
-          dom.centerHubBtn.disabled = state.isSpinning || noAgents;
-          dom.undoBtn.disabled = state.isSpinning || state.playedHistory.length === 0;
-          dom.clearSessionBtn.disabled = state.isSpinning;
-          dom.manageAgentsBtn.disabled = state.isSpinning;
-        },
-
-        renderStatsAndHistory() {
-          const unlockedCount = TOTAL_AGENTS - state.lockedAgentIds.size;
-          if (dom.rosterCountBadge) {
-            dom.rosterCountBadge.textContent = `${unlockedCount}/${TOTAL_AGENTS}`;
-          }
-          if (dom.remainingCount) {
-            dom.remainingCount.textContent = String(state.availableAgents.length);
-          }
-          if (dom.playedCount) {
-            dom.playedCount.textContent = String(state.playedHistory.length);
-          }
-
-          if (!state.isSpinning && !state.highlightedAgentId) {
-            if (dom.winnerStatus) {
-              dom.winnerStatus.textContent = `${state.availableAgents.length} available`;
-            }
-            if (
-              dom.winnerName &&
-              (dom.winnerName.textContent === 'Spin to pick an agent' ||
-                dom.winnerName.textContent === 'All unlocked agents played')
-            ) {
-              dom.winnerName.textContent =
-                state.availableAgents.length > 0 ? 'Spin to pick an agent' : 'All unlocked agents played';
-            }
-          }
-
-          if (dom.historyList) {
-            if (state.playedHistory.length === 0) {
-              dom.historyList.innerHTML = `
-                <div class="empty-state">No matches played yet</div>
-              `;
-            } else {
-              dom.historyList.innerHTML = [...state.playedHistory]
-                .reverse()
-                .map((entry, idx) => {
-                  const matchNum = state.playedHistory.length - idx;
-                  return `
-                    <div class="history-item">
-                      <div class="history-left">
-                        <span class="match-num">#${matchNum}</span>
-                        <span class="history-agent-name">${entry.agent.name}</span>
-                      </div>
-                      <span class="role-chip ${entry.agent.role}">${entry.agent.role}</span>
-                    </div>
-                  `;
-                })
-                .join('');
-            }
-          }
-        },
-
-        resetBannerToIdle() {
-          dom.winnerBanner.classList.remove('active');
-          dom.winnerKicker.textContent = 'Ready';
-          dom.winnerName.textContent =
-            state.availableAgents.length > 0 ? 'Spin to pick an agent' : 'All unlocked agents played';
-          dom.winnerRoleChip.style.display = 'none';
-          dom.winnerStatus.textContent = `${state.availableAgents.length} available`;
-        },
-
-        renderRosterModal() {
-          const query = state.searchQuery.trim().toLowerCase();
-          const unlockedCount = TOTAL_AGENTS - state.lockedAgentIds.size;
-          dom.modalSelectionSummary.textContent = `${unlockedCount} of ${TOTAL_AGENTS} unlocked`;
-
-          const sectionsHtml = ROLE_ORDER.map((role) => {
-            const roleAgents = MASTER_ROSTER.filter((a) => a.role === role);
-            const filtered = roleAgents.filter(
-              (a) => !query || a.name.toLowerCase().includes(query) || a.role.toLowerCase().includes(query)
-            );
-            if (filtered.length === 0) return '';
-
-            const unlockedInRole = roleAgents.filter((a) => !state.lockedAgentIds.has(a.id)).length;
-            const allRoleUnlocked = unlockedInRole === roleAgents.length;
-
-            const cardsHtml = filtered
-              .map((agent) => {
-                const isLocked = state.lockedAgentIds.has(agent.id);
-                return `
-                  <button
-                    type="button"
-                    class="agent-toggle-card ${isLocked ? 'locked' : ''}"
-                    data-agent-id="${agent.id}"
-                  >
-                    <span class="agent-toggle-name">${agent.name}</span>
-                    <span class="agent-check">${isLocked ? '✕' : '✓'}</span>
-                  </button>
-                `;
-              })
-              .join('');
-
-            return `
-              <div class="role-group">
-                <div class="role-group-header">
-                  <div class="role-group-title">
-                    <span class="role-chip ${role}">${ROLE_META[role].label}</span>
-                    <span style="color: var(--text-muted); font-size: 0.78rem;">${unlockedInRole}/${roleAgents.length}</span>
-                  </div>
-                  <button type="button" class="role-toggle-btn" data-toggle-role="${role}">
-                    ${allRoleUnlocked ? 'Lock All' : 'Unlock All'}
-                  </button>
-                </div>
-                <div class="agent-grid">${cardsHtml}</div>
-              </div>
-            `;
-          }).join('');
-
-          dom.rosterModalBody.innerHTML =
-            sectionsHtml || '<div class="empty-state">No agents match your search.</div>';
-        },
-
-        renderAll() {
-          this.renderStatsAndHistory();
-          this.renderControls();
-          if (dom.rosterModal.classList.contains('open')) {
-            this.renderRosterModal();
-          }
-        }
-      };
-
-      function undoLastPick() {
-        if (state.isSpinning || state.playedHistory.length === 0) return;
-        const last = state.playedHistory.pop();
-        state.lastPickedRole = last.previousRole || null;
-        syncAvailableAgents();
-        UIController.resetBannerToIdle();
-        UIController.renderAll();
-        WheelRenderer.draw();
-        persistAllState();
-        UIController.showToast(`Restored ${last.agent.name} to the wheel`);
-      }
-
-      function clearSession() {
-        if (state.isSpinning) return;
-        state.playedHistory = [];
-        state.lastPickedRole = null;
-        state.highlightedAgentId = null;
-        buildFreshShuffledRoster();
-        syncAvailableAgents();
-        UIController.resetBannerToIdle();
-        UIController.renderAll();
-        WheelRenderer.draw();
-        persistAllState();
-        UIController.showToast('Session cleared & wheel reshuffled');
-      }
-
-      function toggleAgentLock(agentId) {
-        if (!MASTER_MAP.has(agentId)) return;
-        if (state.lockedAgentIds.has(agentId)) {
-          state.lockedAgentIds.delete(agentId);
-        } else {
-          state.lockedAgentIds.add(agentId);
-        }
-        syncAvailableAgents();
-        UIController.renderAll();
-        WheelRenderer.draw();
-        persistAllState();
-      }
-
-      function toggleRoleLocks(role) {
-        const roleAgents = MASTER_ROSTER.filter((a) => a.role === role);
-        const allUnlocked = roleAgents.every((a) => !state.lockedAgentIds.has(a.id));
-        for (const agent of roleAgents) {
-          if (allUnlocked) {
-            state.lockedAgentIds.add(agent.id);
-          } else {
-            state.lockedAgentIds.delete(agent.id);
-          }
-        }
-        syncAvailableAgents();
-        UIController.renderAll();
-        WheelRenderer.draw();
-        persistAllState();
-      }
-
-      function bindEvents() {
-        dom.spinBtn.addEventListener('click', spinWheel);
-        dom.centerHubBtn.addEventListener('click', spinWheel);
-
-        if (dom.valoLogoImg && dom.brandMark) {
-          dom.valoLogoImg.addEventListener('error', () => {
-            dom.brandMark.classList.add('fallback');
-          });
-        }
-
-        dom.muteBtn.addEventListener('click', () => {
-          state.muted = !state.muted;
-          UIController.updateMuteUI();
-        });
-
-        dom.undoBtn.addEventListener('click', undoLastPick);
-        dom.clearSessionBtn.addEventListener('click', clearSession);
-
-        dom.saveSessionBtn.addEventListener('click', async () => {
-          const ok = await persistAllState();
-          UIController.showToast(ok ? 'Session & roster saved!' : 'Storage blocked in sandbox');
-        });
-
-        dom.manageAgentsBtn.addEventListener('click', () => {
-          state.searchQuery = '';
-          dom.agentSearchInput.value = '';
-          dom.rosterModal.classList.add('open');
-          UIController.renderRosterModal();
-        });
-
-        const closeModal = () => dom.rosterModal.classList.remove('open');
-        dom.closeModalBtn.addEventListener('click', closeModal);
-        dom.doneModalBtn.addEventListener('click', closeModal);
-        dom.rosterModal.addEventListener('click', (e) => {
-          if (e.target === dom.rosterModal) closeModal();
-        });
-
-        dom.agentSearchInput.addEventListener('input', (e) => {
-          state.searchQuery = e.target.value;
-          UIController.renderRosterModal();
-        });
-
-        dom.selectAllBtn.addEventListener('click', () => {
-          state.lockedAgentIds.clear();
-          syncAvailableAgents();
-          UIController.renderAll();
-          WheelRenderer.draw();
-          persistAllState();
-        });
-
-        dom.clearAllBtn.addEventListener('click', () => {
-          state.lockedAgentIds = new Set(MASTER_ROSTER.map((a) => a.id));
-          syncAvailableAgents();
-          UIController.renderAll();
-          WheelRenderer.draw();
-          persistAllState();
-        });
-
-        dom.rosterModalBody.addEventListener('click', (e) => {
-          const agentBtn = e.target.closest('[data-agent-id]');
-          if (agentBtn) {
-            toggleAgentLock(agentBtn.dataset.agentId);
-            return;
-          }
-          const roleBtn = e.target.closest('[data-toggle-role]');
-          if (roleBtn) {
-            toggleRoleLocks(roleBtn.dataset.toggleRole);
-          }
-        });
-
-        window.addEventListener('keydown', (e) => {
-          if (e.code === 'Space' && !dom.rosterModal.classList.contains('open')) {
-            const tag = document.activeElement?.tagName;
-            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
-              e.preventDefault();
-              spinWheel();
-            }
-          }
-          if (e.code === 'Escape' && dom.rosterModal.classList.contains('open')) {
-            closeModal();
-          }
-        });
-
-        window.addEventListener('resize', () => WheelRenderer.resize());
-      }
-
-      async function init() {
-        buildFreshShuffledRoster();
-        syncAvailableAgents();
-        bindEvents();
-        UIController.updateMuteUI();
-        UIController.resetBannerToIdle();
-
-        const savedSync = BrowserStorage.loadSync();
-        if (savedSync) {
-          applySavedPayload(savedSync);
-        } else {
-          const savedAsync = await BrowserStorage.loadAsyncBackup();
-          if (savedAsync) {
-            applySavedPayload(savedAsync);
-          }
-        }
-
-        UIController.renderAll();
-        WheelRenderer.resize();
-      }
-
-      if (document.readyState === 'loading') {
-        window.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
-    })();
-  </script>
+      const q = state.query.trim().toLowerCase();
+      dom.mSummary.textContent = `${TOTAL - state.locked.size} of ${TOTAL} unlocked`;
+      const html = ROLE_ORDER.map(role => {
+        const all = ROSTER.filter(a => a.role === role);
+        const shown = all.filter(a => !q || a.name.toLowerCase().includes(q) || role.toLowerCase().includes(q));
+        if (!shown.length) return '';
+        const unlocked = all.filter(a => !state.locked.has(a.id)).length;
+        const cards = shown.map(a => {
+          const lk = state.locked.has(a.id);
+          return `<button type="button" class="a-card ${lk ? 'locked' : ''}" data-agent-id="${a.id}" aria-pressed="${!lk}">
+            <span class="a-name">${a.name}</span><span class="a-check">${lk ? '✕' : '✓'}</span></button>`;
+        }).join('');
+        return `<div>
+          <div class="rg-head">
+            <div class="rg-title"><span class="chip ${role}">${ROLE_LABEL[role]}</span><span class="rg-count">${unlocked}/${all.length}</span></div>
+            <button type="button" class="role-btn" data-toggle-role="${role}">${unlocked === all.length ? 'Lock All' : 'Unlock All'}</button>
+          </div>
+          <div class="agents">${cards}</div></div>`;
+      }).join('');
+      dom.mBody.innerHTML = html || '<div class="empty">No agents match your search.</div>';
+      if (focusSel) { const el = dom.mBody.querySelector(focusSel); if (el) el.focus(); }
+    },
+    renderAll() {
+      this.renderStats();
+      this.renderControls();
+      if (dom.modal.classList.contains('open')) this.renderModal();
+    }
+  };
+
+  // ---------- Actions ----------
+  function afterRosterChange() {
+    cancelFinalize();
+    syncAvailable();
+    if (!state.played.length) resetBanner();
+    UI.renderAll();
+    Wheel.draw();
+    queueSave();
+  }
+  function undoLast() {
+    if (state.spinning || !state.played.length) return;
+    cancelFinalize();
+    const last = state.played.pop();
+    state.lastRole = last.previousRole || null;
+    syncAvailable();
+    resetBanner();
+    UI.renderAll();
+    Wheel.draw();
+    queueSave();
+    UI.toast(`Restored ${last.agent.name} to the wheel`);
+  }
+  function clearSession() {
+    if (state.spinning) return;
+    cancelFinalize();
+    state.played = [];
+    state.lastRole = null;
+    state.highlightId = null;
+    freshRoster();
+    syncAvailable();
+    resetBanner();
+    UI.renderAll();
+    Wheel.draw();
+    queueSave();
+    UI.toast('Session cleared & wheel reshuffled');
+  }
+  function setAllLocked(lock) {
+    if (lock) ROSTER.forEach(a => state.locked.add(a.id)); else state.locked.clear();
+    afterRosterChange();
+  }
+  function toggleAgent(id) {
+    if (!MAP.has(id)) return;
+    if (state.locked.has(id)) state.locked.delete(id); else state.locked.add(id);
+    afterRosterChange();
+  }
+  function toggleRole(role) {
+    const group = ROSTER.filter(a => a.role === role);
+    const allUnlocked = group.every(a => !state.locked.has(a.id));
+    group.forEach(a => { if (allUnlocked) state.locked.add(a.id); else state.locked.delete(a.id); });
+    afterRosterChange();
+  }
+  function openModal() {
+    if (state.spinning) return;
+    lastFocus = document.activeElement;
+    state.query = '';
+    dom.search.value = '';
+    dom.modal.classList.add('open');
+    UI.renderModal();
+    dom.search.focus();
+  }
+  function closeModal() {
+    if (!dom.modal.classList.contains('open')) return;
+    dom.modal.classList.remove('open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function bindEvents() {
+    dom.spin.addEventListener('click', spin);
+    dom.hub.addEventListener('click', spin);
+    dom.undo.addEventListener('click', undoLast);
+    dom.clear.addEventListener('click', clearSession);
+    dom.mute.addEventListener('click', () => { state.muted = !state.muted; UI.renderMute(); queueSave(); });
+    dom.save.addEventListener('click', async () => {
+      if (state.spinning) return;
+      const res = await queueSave({ force: true });
+      UI.toast(res.ok ? 'Session & roster saved!' : 'Storage is blocked in this browser');
+    });
+
+    dom.manage.addEventListener('click', openModal);
+    dom.close.addEventListener('click', closeModal);
+    dom.done.addEventListener('click', closeModal);
+    dom.modal.addEventListener('click', e => { if (e.target === dom.modal) closeModal(); });
+    document.addEventListener('keydown', e => {
+      if (!dom.modal.classList.contains('open')) return;
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...dom.modal.querySelectorAll('button:not(:disabled),input')];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (!dom.modal.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    dom.search.addEventListener('input', e => { state.query = e.target.value; UI.renderModal(); });
+    dom.all.addEventListener('click', () => setAllLocked(false));
+    dom.none.addEventListener('click', () => setAllLocked(true));
+    dom.mBody.addEventListener('click', e => {
+      const card = e.target.closest('[data-agent-id]');
+      if (card) { toggleAgent(card.dataset.agentId); return; }
+      const btn = e.target.closest('[data-toggle-role]');
+      if (btn) toggleRole(btn.dataset.toggleRole);
+    });
+
+    // Two sync channels (storage event and BroadcastChannel); onIncoming drops the duplicate.
+    window.addEventListener('storage', e => {
+      if (e.key !== Store.LS_KEY || !e.newValue) return;
+      try { onIncoming(JSON.parse(e.newValue)); } catch { /* ignore malformed data */ }
+    });
+    Store.subscribe(m => { if (m.type === 'state_updated') onIncoming(m.payload); });
+
+    let resizeRaf = 0;
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(Wheel.resize);
+    });
+  }
+
+  async function init() {
+    freshRoster();
+    syncAvailable();
+    bindEvents();
+    UI.renderMute();
+    resetBanner();
+    UI.renderAll();
+    Wheel.resize();                                   // size the canvas before any saved state is drawn
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Wheel.draw());
+
+    const saved = await Store.loadNewest();           // localStorage first, IndexedDB as backup
+    if (saved && !state.dirty && !state.spinning) applySaved(saved);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
