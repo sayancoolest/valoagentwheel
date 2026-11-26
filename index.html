@@ -3,29 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Valorant Agent Roulette</title>
+  <title>Valorant Agent Wheel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
+    /* Design tokens & color palette */
     :root {
-      --bg-main: #090c10;
-      --bg-panel: rgba(17, 22, 29, 0.82);
-      --bg-panel-elevated: rgba(25, 33, 44, 0.9);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-primary: #f6f8fa;
-      --text-secondary: #9aa7b8;
-      --text-muted: #677587;
-      --val-red: #ff4655;
-      --val-red-glow: rgba(255, 70, 85, 0.38);
+      --bg-void: #05070b;
+      --bg-panel: rgba(14, 20, 30, 0.88);
+      --bg-card: rgba(22, 31, 46, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-crimson: rgba(255, 70, 85, 0.48);
+      --text-primary: #f8fafc;
+      --text-secondary: #b7c7da;
+      --text-muted: #76889e;
+      --val-crimson: #ff4655;
+      --val-crimson-bright: #ff6673;
+      --val-crimson-dark: #c41b2b;
+      --val-glow: rgba(255, 70, 85, 0.45);
+      --cyan-accent: #00f0ff;
       --gold: #f5c518;
       --green: #22c55e;
-      --amber: #f59e0b;
-      --duelist: #ff4655;
-      --initiator: #2dd4bf;
-      --controller: #a855f7;
-      --sentinel: #3b82f6;
       --radius-sm: 10px;
       --radius-md: 14px;
       --radius-lg: 22px;
@@ -38,15 +37,51 @@
     }
 
     html, body {
+      position: relative;
       min-height: 100%;
-      background:
-        radial-gradient(circle at 50% -10%, rgba(255, 70, 85, 0.14) 0%, transparent 48%),
-        radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 42%),
-        var(--bg-main);
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(ellipse 85% 58% at 50% -8%, rgba(255, 70, 85, 0.34) 0%, rgba(255, 70, 85, 0.11) 42%, transparent 74%),
+        radial-gradient(circle at 8% 82%, rgba(255, 70, 85, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 92% 76%, rgba(0, 240, 255, 0.12) 0%, transparent 46%),
+        linear-gradient(175deg, #0d131f 0%, #06090f 55%, #030508 100%);
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+    }
+
+    /* Tactical radar grid backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 70, 85, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(circle at 50% 38%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.32) 72%, transparent 100%);
+      -webkit-mask-image: radial-gradient(circle at 50% 38%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.32) 72%, transparent 100%);
+    }
+
+    /* Subtle tactical watermark */
+    body::after {
+      content: "PROTOCOL // RADIANITE";
+      position: fixed;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) rotate(-8deg);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(2.4rem, 8.5vw, 7.2rem);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: rgba(255, 70, 85, 0.035);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+      user-select: none;
     }
 
     button {
@@ -62,55 +97,86 @@
       cursor: not-allowed;
     }
 
-    /* App Shell */
     .app-shell {
+      position: relative;
+      z-index: 1;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 24px 18px 44px;
+      padding: 24px 18px 46px;
       display: flex;
       flex-direction: column;
       gap: 22px;
     }
 
-    /* Top Bar */
+    /* Top bar */
     .top-bar {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      background: var(--bg-panel);
+      background: linear-gradient(120deg, rgba(24, 33, 48, 0.92), rgba(11, 16, 25, 0.9));
       border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--val-crimson);
       border-radius: var(--radius-lg);
       padding: 14px 20px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 28px rgba(255, 70, 85, 0.12);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(145deg, #ff5866, #c81e30);
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(155deg, rgba(255, 70, 85, 0.28), rgba(15, 22, 33, 0.96));
+      border: 1px solid rgba(255, 70, 85, 0.55);
       display: grid;
       place-items: center;
-      font-weight: 900;
-      font-size: 18px;
-      letter-spacing: -0.04em;
-      box-shadow: 0 6px 18px var(--val-red-glow);
+      box-shadow: 0 6px 22px var(--val-glow);
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-logo-img {
+      width: 25px;
+      height: 25px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(255, 70, 85, 0.5));
+    }
+
+    .brand-logo-fallback {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .brand-mark.fallback .brand-logo-img {
+      display: none;
+    }
+
+    .brand-mark.fallback .brand-logo-fallback {
+      display: flex;
     }
 
     .brand-title {
-      font-size: 1.04rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffffff 0%, #ffd4d8 65%, #ff6b77 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .top-actions {
@@ -126,41 +192,42 @@
       gap: 8px;
       padding: 10px 15px;
       border-radius: var(--radius-md);
-      background: var(--bg-panel-elevated);
+      background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-size: 0.84rem;
       font-weight: 600;
-      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .btn-pill:hover:not(:disabled) {
-      background: #273445;
-      border-color: var(--border-strong);
+      background: #243347;
+      border-color: var(--border-crimson);
       transform: translateY(-1px);
     }
 
     .btn-pill.accent {
-      background: rgba(255, 70, 85, 0.14);
-      border-color: rgba(255, 70, 85, 0.38);
-      color: #ff8c96;
+      background: linear-gradient(135deg, rgba(255, 70, 85, 0.24), rgba(196, 27, 43, 0.16));
+      border-color: rgba(255, 70, 85, 0.55);
+      color: #ffa2aa;
+      box-shadow: 0 4px 16px rgba(255, 70, 85, 0.18);
     }
 
     .btn-pill.accent:hover:not(:disabled) {
-      background: rgba(255, 70, 85, 0.24);
+      background: linear-gradient(135deg, rgba(255, 70, 85, 0.36), rgba(196, 27, 43, 0.25));
       color: #ffffff;
     }
 
     .roster-count-badge {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.14);
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 800;
       color: #ffffff;
     }
 
-    /* Main Grid */
+    /* Main grid */
     .main-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.85fr);
@@ -174,40 +241,45 @@
       }
     }
 
-    /* Wheel Stage */
+    /* Wheel stage */
     .wheel-stage {
-      background: var(--bg-panel);
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(255, 70, 85, 0.15) 0%, rgba(0, 240, 255, 0.04) 44%, transparent 68%),
+        linear-gradient(180deg, rgba(18, 26, 39, 0.9) 0%, rgba(9, 13, 20, 0.94) 100%);
       border: 1px solid var(--border-subtle);
+      border-top: 2px solid rgba(255, 70, 85, 0.55);
       border-radius: var(--radius-lg);
       padding: 26px 20px 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 22px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .spin-btn {
       width: 100%;
-      max-width: 300px;
+      max-width: 310px;
       padding: 15px 28px;
       border-radius: var(--radius-md);
-      background: linear-gradient(180deg, #ff5462 0%, #dc2638 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: linear-gradient(135deg, var(--val-crimson-bright) 0%, var(--val-crimson) 52%, var(--val-crimson-dark) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
       color: #ffffff;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      box-shadow: 0 0 28px var(--val-red-glow), 0 10px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 32px var(--val-glow), 0 10px 26px rgba(0, 0, 0, 0.5);
       transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
     }
 
     .spin-btn:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 0 36px rgba(255, 70, 85, 0.62), 0 12px 26px rgba(0, 0, 0, 0.5);
-      filter: brightness(1.05);
+      box-shadow: 0 0 42px rgba(255, 70, 85, 0.72), 0 14px 28px rgba(0, 0, 0, 0.55);
+      filter: brightness(1.06);
     }
 
     .spin-btn:active:not(:disabled) {
@@ -223,23 +295,32 @@
       user-select: none;
     }
 
+    .wheel-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 70, 85, 0.36);
+      box-shadow: 0 0 42px rgba(255, 70, 85, 0.18), inset 0 0 24px rgba(0, 240, 255, 0.06);
+      pointer-events: none;
+    }
+
     #wheelCanvas {
       width: 100%;
       height: 100%;
       display: block;
       border-radius: 50%;
-      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.68));
+      filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.74));
     }
 
-    /* Clickable Center Hub */
     .center-hub-btn {
       position: absolute;
       width: 15%;
       height: 15%;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e6ebf2 75%, #cbd5e1 100%);
-      border: 4px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e9eef5 72%, #cbd5e1 100%);
+      border: 4px solid rgba(255, 70, 85, 0.75);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.58), 0 0 16px rgba(255, 70, 85, 0.35);
       display: grid;
       place-items: center;
       transition: transform 0.15s ease;
@@ -247,7 +328,7 @@
     }
 
     .center-hub-btn:hover:not(:disabled) {
-      transform: scale(1.06);
+      transform: scale(1.07);
     }
 
     .center-hub-btn:active:not(:disabled) {
@@ -255,36 +336,36 @@
     }
 
     .center-hub-dot {
-      width: 24%;
-      height: 24%;
+      width: 26%;
+      height: 26%;
       border-radius: 50%;
-      background: rgba(15, 20, 25, 0.18);
+      background: var(--val-crimson);
     }
 
-    /* 3 O'clock Gold Pointer */
     .wheel-pointer {
       position: absolute;
-      right: -12px;
+      right: -13px;
       top: 50%;
       transform: translateY(-50%);
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       z-index: 5;
       pointer-events: none;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.72));
       transform-origin: 85% 50%;
       transition: transform 0.06s ease-out;
     }
 
     .wheel-pointer.tick {
-      transform: translateY(-50%) rotate(-14deg);
+      transform: translateY(-50%) rotate(-15deg);
     }
 
-    /* Winner Banner */
+    /* Winner banner */
     .winner-banner {
       width: 100%;
-      background: var(--bg-panel-elevated);
+      background: linear-gradient(135deg, rgba(24, 34, 50, 0.92), rgba(14, 20, 30, 0.94));
       border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--val-crimson);
       border-radius: var(--radius-md);
       padding: 15px 18px;
       display: flex;
@@ -297,8 +378,8 @@
     }
 
     .winner-banner.active {
-      border-color: rgba(255, 70, 85, 0.58);
-      box-shadow: 0 0 26px rgba(255, 70, 85, 0.18);
+      border-color: rgba(255, 70, 85, 0.65);
+      box-shadow: 0 0 30px rgba(255, 70, 85, 0.24);
     }
 
     .winner-left {
@@ -308,11 +389,12 @@
     }
 
     .winner-kicker {
-      font-size: 0.7rem;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--val-crimson-bright);
     }
 
     .winner-name-row {
@@ -323,7 +405,7 @@
     }
 
     .winner-name {
-      font-size: 1.32rem;
+      font-size: 1.34rem;
       font-weight: 900;
       letter-spacing: 0.01em;
     }
@@ -342,46 +424,48 @@
     }
 
     .role-chip.Duelist {
-      background: rgba(255, 70, 85, 0.16);
-      border-color: rgba(255, 70, 85, 0.4);
-      color: #ff8791;
+      background: rgba(255, 70, 85, 0.18);
+      border-color: rgba(255, 70, 85, 0.45);
+      color: #ff8c95;
     }
 
     .role-chip.Initiator {
-      background: rgba(45, 212, 191, 0.16);
-      border-color: rgba(45, 212, 191, 0.4);
+      background: rgba(45, 212, 191, 0.18);
+      border-color: rgba(45, 212, 191, 0.45);
       color: #5eead4;
     }
 
     .role-chip.Controller {
-      background: rgba(168, 85, 247, 0.16);
-      border-color: rgba(168, 85, 247, 0.4);
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.45);
       color: #d8b4fe;
     }
 
     .role-chip.Sentinel {
-      background: rgba(59, 130, 246, 0.16);
-      border-color: rgba(59, 130, 246, 0.4);
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.45);
       color: #93c5fd;
     }
 
     .winner-status {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-secondary);
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    /* Sidebar: Session Tracker */
+    /* Sidebar session tracker */
     .tracker-panel {
-      background: var(--bg-panel);
+      position: relative;
+      background: linear-gradient(180deg, rgba(18, 26, 39, 0.9) 0%, rgba(9, 13, 20, 0.94) 100%);
       border: 1px solid var(--border-subtle);
+      border-top: 2px solid rgba(0, 240, 255, 0.42);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 22px 20px;
       display: flex;
       flex-direction: column;
       gap: 16px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .panel-header {
@@ -393,36 +477,12 @@
     }
 
     .panel-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .storage-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.95rem;
       font-weight: 700;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac;
-    }
-
-    .storage-badge.warning {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-    }
-
-    .storage-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
     }
 
     .stats-row {
@@ -432,7 +492,7 @@
     }
 
     .stat-card {
-      background: var(--bg-panel-elevated);
+      background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       padding: 13px 15px;
@@ -441,14 +501,15 @@
     .stat-label {
       font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.1em;
       color: var(--text-muted);
       font-weight: 700;
     }
 
     .stat-value {
-      font-size: 1.55rem;
-      font-weight: 900;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
       margin-top: 4px;
     }
 
@@ -467,7 +528,7 @@
     .btn-action {
       padding: 10px 11px;
       border-radius: var(--radius-sm);
-      background: var(--bg-panel-elevated);
+      background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       font-size: 0.78rem;
       font-weight: 700;
@@ -476,29 +537,29 @@
     }
 
     .btn-action:hover:not(:disabled) {
-      background: #273445;
-      border-color: var(--border-strong);
+      background: #26354a;
+      border-color: var(--border-crimson);
     }
 
     .btn-action.primary {
-      background: rgba(34, 197, 94, 0.14);
-      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.38);
       color: #86efac;
     }
 
     .btn-action.primary:hover:not(:disabled) {
-      background: rgba(34, 197, 94, 0.24);
+      background: rgba(34, 197, 94, 0.25);
       color: #ffffff;
     }
 
     .btn-action.danger {
-      background: rgba(255, 70, 85, 0.12);
-      border-color: rgba(255, 70, 85, 0.34);
-      color: #ff8c96;
+      background: rgba(255, 70, 85, 0.14);
+      border-color: rgba(255, 70, 85, 0.38);
+      color: #ff929b;
     }
 
     .btn-action.danger:hover:not(:disabled) {
-      background: rgba(255, 70, 85, 0.24);
+      background: rgba(255, 70, 85, 0.25);
       color: #ffffff;
     }
 
@@ -516,7 +577,7 @@
     }
 
     .history-list::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       border-radius: 999px;
     }
 
@@ -525,7 +586,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--bg-panel-elevated);
+      background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       padding: 10px 12px;
@@ -541,12 +602,13 @@
       width: 26px;
       height: 26px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 70, 85, 0.14);
+      border: 1px solid rgba(255, 70, 85, 0.28);
       display: grid;
       place-items: center;
       font-size: 0.74rem;
       font-weight: 800;
-      color: var(--text-secondary);
+      color: #ff9ba3;
       flex-shrink: 0;
     }
 
@@ -564,11 +626,11 @@
       border-radius: var(--radius-md);
     }
 
-    /* Manage Agents Modal */
+    /* Manage Agents modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 12, 0.8);
+      background: rgba(4, 6, 10, 0.82);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -585,13 +647,13 @@
       width: 100%;
       max-width: 780px;
       max-height: 88vh;
-      background: #121820;
-      border: 1px solid var(--border-strong);
+      background: #101621;
+      border: 1px solid var(--border-crimson);
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
     }
 
     .modal-header {
@@ -604,15 +666,18 @@
     }
 
     .modal-title {
-      font-size: 1.06rem;
-      font-weight: 800;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
 
     .modal-close {
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      background: var(--bg-panel-elevated);
+      background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       font-size: 1.1rem;
       display: grid;
@@ -620,7 +685,7 @@
     }
 
     .modal-close:hover {
-      background: #283545;
+      background: #273549;
     }
 
     .modal-toolbar {
@@ -636,7 +701,7 @@
     .search-input {
       flex: 1;
       min-width: 190px;
-      background: var(--bg-panel-elevated);
+      background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       padding: 9px 12px;
@@ -646,7 +711,7 @@
     }
 
     .search-input:focus {
-      border-color: var(--val-red);
+      border-color: var(--val-crimson);
     }
 
     .modal-body {
@@ -685,7 +750,7 @@
     }
 
     .role-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
     }
 
@@ -702,18 +767,18 @@
       gap: 8px;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      background: var(--bg-panel-elevated);
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: var(--bg-card);
+      border: 1px solid rgba(34, 197, 94, 0.36);
       text-align: left;
       transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
     }
 
     .agent-toggle-card:hover {
-      background: #243140;
+      background: #233246;
     }
 
     .agent-toggle-card.locked {
-      opacity: 0.5;
+      opacity: 0.48;
       border-color: var(--border-subtle);
       background: rgba(255, 255, 255, 0.02);
     }
@@ -752,20 +817,19 @@
       background: rgba(255, 255, 255, 0.02);
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #1d2733;
-      border: 1px solid var(--border-strong);
+      background: #1b2534;
+      border: 1px solid var(--border-crimson);
       color: #ffffff;
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 700;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -780,11 +844,24 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header Bar -->
+    <!-- Top bar -->
     <header class="top-bar">
       <div class="brand">
-        <div class="brand-mark">V</div>
-        <div class="brand-title">Valorant Agent Roulette</div>
+        <div id="brandMark" class="brand-mark">
+          <img
+            id="valoLogoImg"
+            class="brand-logo-img"
+            src="https://img.icons8.com/color/96/valorant.png"
+            alt="Valorant Logo"
+          />
+          <span class="brand-logo-fallback" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M3 5L11.5 19H15.5L7 5H3Z" fill="#ff4655" />
+              <path d="M13.5 19L21 8.5V19H13.5Z" fill="#f8fafc" />
+            </svg>
+          </span>
+        </div>
+        <div class="brand-title">Valorant Agent Wheel</div>
       </div>
 
       <div class="top-actions">
@@ -792,14 +869,13 @@
           <span>Manage Agents</span>
           <span id="rosterCountBadge" class="roster-count-badge">30/30</span>
         </button>
-        <button id="topResetBtn" class="btn-pill" type="button">Clear Session</button>
         <button id="muteBtn" class="btn-pill" type="button">Sound: On</button>
       </div>
     </header>
 
-    <!-- Main Layout -->
+    <!-- Main grid -->
     <main class="main-grid">
-      <!-- Left: Wheel Stage -->
+      <!-- Wheel stage -->
       <section class="wheel-stage">
         <button id="spinBtn" class="spin-btn" type="button">Spin The Wheel</button>
 
@@ -810,13 +886,11 @@
             <span class="center-hub-dot"></span>
           </button>
 
-          <!-- 3 o'clock Gold Pointer -->
           <svg id="wheelPointer" class="wheel-pointer" viewBox="0 0 48 48" aria-hidden="true">
             <polygon points="4,24 44,6 44,42" fill="#f5c518" stroke="#11161c" stroke-width="3" stroke-linejoin="round" />
           </svg>
         </div>
 
-        <!-- Winner Lock-In Banner -->
         <div id="winnerBanner" class="winner-banner">
           <div class="winner-left">
             <div id="winnerKicker" class="winner-kicker">Ready</div>
@@ -829,14 +903,10 @@
         </div>
       </section>
 
-      <!-- Right: Session Tracker -->
+      <!-- Session sidebar -->
       <aside class="tracker-panel">
         <div class="panel-header">
           <h2 class="panel-title">Session</h2>
-          <div id="storageStatusBadge" class="storage-badge">
-            <span class="storage-dot"></span>
-            <span id="storageStatusText">Auto-Saved</span>
-          </div>
         </div>
 
         <div class="stats-row">
@@ -863,7 +933,7 @@
     </main>
   </div>
 
-  <!-- Manage Agents Modal -->
+  <!-- Manage Agents modal -->
   <div id="rosterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rosterModalTitle">
     <div class="modal-card">
       <div class="modal-header">
@@ -888,14 +958,10 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
-      // -----------------------------------------------------------------------
-      // 1. MASTER VALORANT ROSTER (30 AGENTS — HUSH IN DUELISTS)
-      // -----------------------------------------------------------------------
       const SLICE_PALETTE = [
         '#e51b32', '#f39c12', '#8e44ad', '#2f80ed', '#1e8e7e',
         '#d9534f', '#e08e55', '#d6b665', '#426b8c', '#1d3557'
@@ -911,7 +977,6 @@
       };
 
       const MASTER_ROSTER = [
-        // Duelists (9)
         { id: 'jett', name: 'Jett', role: 'Duelist' },
         { id: 'reyna', name: 'Reyna', role: 'Duelist' },
         { id: 'raze', name: 'Raze', role: 'Duelist' },
@@ -921,7 +986,6 @@
         { id: 'iso', name: 'Iso', role: 'Duelist' },
         { id: 'waylay', name: 'Waylay', role: 'Duelist' },
         { id: 'hush', name: 'Hush', role: 'Duelist' },
-        // Initiators (7)
         { id: 'sova', name: 'Sova', role: 'Initiator' },
         { id: 'breach', name: 'Breach', role: 'Initiator' },
         { id: 'skye', name: 'Skye', role: 'Initiator' },
@@ -929,7 +993,6 @@
         { id: 'fade', name: 'Fade', role: 'Initiator' },
         { id: 'gekko', name: 'Gekko', role: 'Initiator' },
         { id: 'tejo', name: 'Tejo', role: 'Initiator' },
-        // Controllers (7)
         { id: 'brimstone', name: 'Brimstone', role: 'Controller' },
         { id: 'omen', name: 'Omen', role: 'Controller' },
         { id: 'viper', name: 'Viper', role: 'Controller' },
@@ -937,7 +1000,6 @@
         { id: 'harbor', name: 'Harbor', role: 'Controller' },
         { id: 'clove', name: 'Clove', role: 'Controller' },
         { id: 'miks', name: 'Miks', role: 'Controller' },
-        // Sentinels (7)
         { id: 'sage', name: 'Sage', role: 'Sentinel' },
         { id: 'cypher', name: 'Cypher', role: 'Sentinel' },
         { id: 'killjoy', name: 'Killjoy', role: 'Sentinel' },
@@ -950,9 +1012,6 @@
       const MASTER_MAP = new Map(MASTER_ROSTER.map((a) => [a.id, a]));
       const TOTAL_AGENTS = MASTER_ROSTER.length;
 
-      // -----------------------------------------------------------------------
-      // 2. CRYPTO-UNIFORM RANDOM HELPERS
-      // -----------------------------------------------------------------------
       function randomFloat() {
         if (window.crypto && window.crypto.getRandomValues) {
           const arr = new Uint32Array(1);
@@ -991,9 +1050,7 @@
         return colored;
       }
 
-      // -----------------------------------------------------------------------
-      // 3. ZERO-POPUP BROWSER STORAGE (LOCALSTORAGE + INDEXEDDB BACKUP)
-      // -----------------------------------------------------------------------
+      // Persistent browser storage using localStorage with an IndexedDB backup
       const BrowserStorage = (() => {
         const LS_KEY = 'valorant_agent_roulette_state_v1';
         const DB_NAME = 'ValorantAgentRouletteDB';
@@ -1092,16 +1149,10 @@
           return storageAvailable;
         }
 
-        function isAvailable() {
-          return storageAvailable;
-        }
-
-        return { loadSync, loadAsyncBackup, save, isAvailable };
+        return { loadSync, loadAsyncBackup, save };
       })();
 
-      // -----------------------------------------------------------------------
-      // 4. WEB AUDIO SYNTHESIZER (TICK & LOCK-IN CHIME)
-      // -----------------------------------------------------------------------
+      // Synthesized Web Audio sound effects
       const SoundFX = (() => {
         let ctx = null;
 
@@ -1158,13 +1209,10 @@
         return { playTick, playWinChime };
       })();
 
-      // -----------------------------------------------------------------------
-      // 5. APPLICATION STATE & DOM REFERENCES
-      // -----------------------------------------------------------------------
       const state = {
         shuffledRoster: [],
         lockedAgentIds: new Set(),
-        playedHistory: [], // [{ agent, previousRole }]
+        playedHistory: [],
         availableAgents: [],
         lastPickedRole: null,
         rotation: 0,
@@ -1175,6 +1223,8 @@
       };
 
       const dom = {
+        brandMark: document.getElementById('brandMark'),
+        valoLogoImg: document.getElementById('valoLogoImg'),
         canvas: document.getElementById('wheelCanvas'),
         spinBtn: document.getElementById('spinBtn'),
         centerHubBtn: document.getElementById('centerHubBtn'),
@@ -1186,10 +1236,7 @@
         winnerStatus: document.getElementById('winnerStatus'),
         manageAgentsBtn: document.getElementById('manageAgentsBtn'),
         rosterCountBadge: document.getElementById('rosterCountBadge'),
-        topResetBtn: document.getElementById('topResetBtn'),
         muteBtn: document.getElementById('muteBtn'),
-        storageStatusBadge: document.getElementById('storageStatusBadge'),
-        storageStatusText: document.getElementById('storageStatusText'),
         remainingCount: document.getElementById('remainingCount'),
         playedCount: document.getElementById('playedCount'),
         undoBtn: document.getElementById('undoBtn'),
@@ -1291,19 +1338,16 @@
               : null;
 
         syncAvailableAgents();
+        UIController.resetBannerToIdle();
         UIController.renderAll();
         WheelRenderer.draw();
       }
 
       async function persistAllState() {
-        const ok = await BrowserStorage.save(buildPayload());
-        UIController.updateStorageStatusUI();
-        return ok;
+        return await BrowserStorage.save(buildPayload());
       }
 
-      // -----------------------------------------------------------------------
-      // 6. HIGH-DPI CANVAS WHEEL RENDERER
-      // -----------------------------------------------------------------------
+      // Canvas wheel renderer
       const WheelRenderer = (() => {
         const ctx = dom.canvas.getContext('2d');
         let size = 500;
@@ -1327,14 +1371,13 @@
 
           ctx.clearRect(0, 0, size, size);
 
-          // Outer dark tactical ring
           ctx.save();
           ctx.beginPath();
           ctx.arc(cx, cy, outerRadius + 4, 0, Math.PI * 2);
           ctx.fillStyle = '#0c1015';
           ctx.fill();
           ctx.lineWidth = 3;
-          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.strokeStyle = 'rgba(255, 70, 85, 0.35)';
           ctx.stroke();
           ctx.restore();
 
@@ -1371,7 +1414,6 @@
             );
             const isHighlighted = state.highlightedAgentId === agent.id;
 
-            // Slice wedge
             ctx.save();
             ctx.beginPath();
             ctx.moveTo(cx, cy);
@@ -1395,7 +1437,6 @@
             ctx.stroke();
             ctx.restore();
 
-            // Agent label along radius
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(midAngle);
@@ -1415,9 +1456,6 @@
         return { resize, draw };
       })();
 
-      // -----------------------------------------------------------------------
-      // 7. SPIN PHYSICS ENGINE
-      // -----------------------------------------------------------------------
       let pointerTimeout = null;
 
       function triggerPointerTick() {
@@ -1428,6 +1466,7 @@
         }, 65);
       }
 
+      // Spin animation with role-cooldown awareness and slice ticks
       function spinWheel() {
         if (state.isSpinning) return;
         if (state.availableAgents.length === 0) {
@@ -1524,9 +1563,6 @@
         }, 1000);
       }
 
-      // -----------------------------------------------------------------------
-      // 8. UI CONTROLLER & MODAL
-      // -----------------------------------------------------------------------
       let toastTimer = null;
 
       const UIController = {
@@ -1539,16 +1575,6 @@
           }, 2300);
         },
 
-        updateStorageStatusUI() {
-          if (BrowserStorage.isAvailable()) {
-            dom.storageStatusBadge.classList.remove('warning');
-            dom.storageStatusText.textContent = 'Auto-Saved';
-          } else {
-            dom.storageStatusBadge.classList.add('warning');
-            dom.storageStatusText.textContent = 'Sandbox Mode';
-          }
-        },
-
         updateMuteUI() {
           dom.muteBtn.textContent = state.muted ? 'Sound: Muted' : 'Sound: On';
         },
@@ -1559,36 +1585,57 @@
           dom.centerHubBtn.disabled = state.isSpinning || noAgents;
           dom.undoBtn.disabled = state.isSpinning || state.playedHistory.length === 0;
           dom.clearSessionBtn.disabled = state.isSpinning;
-          dom.topResetBtn.disabled = state.isSpinning;
           dom.manageAgentsBtn.disabled = state.isSpinning;
         },
 
         renderStatsAndHistory() {
           const unlockedCount = TOTAL_AGENTS - state.lockedAgentIds.size;
-          dom.rosterCountBadge.textContent = `${unlockedCount}/${TOTAL_AGENTS}`;
-          dom.remainingCount.textContent = String(state.availableAgents.length);
-          dom.playedCount.textContent = String(state.playedHistory.length);
+          if (dom.rosterCountBadge) {
+            dom.rosterCountBadge.textContent = `${unlockedCount}/${TOTAL_AGENTS}`;
+          }
+          if (dom.remainingCount) {
+            dom.remainingCount.textContent = String(state.availableAgents.length);
+          }
+          if (dom.playedCount) {
+            dom.playedCount.textContent = String(state.playedHistory.length);
+          }
 
-          if (state.playedHistory.length === 0) {
-            dom.historyList.innerHTML = `
-              <div class="empty-state">No matches played yet</div>
-            `;
-          } else {
-            dom.historyList.innerHTML = [...state.playedHistory]
-              .reverse()
-              .map((entry, idx) => {
-                const matchNum = state.playedHistory.length - idx;
-                return `
-                  <div class="history-item">
-                    <div class="history-left">
-                      <span class="match-num">#${matchNum}</span>
-                      <span class="history-agent-name">${entry.agent.name}</span>
+          if (!state.isSpinning && !state.highlightedAgentId) {
+            if (dom.winnerStatus) {
+              dom.winnerStatus.textContent = `${state.availableAgents.length} available`;
+            }
+            if (
+              dom.winnerName &&
+              (dom.winnerName.textContent === 'Spin to pick an agent' ||
+                dom.winnerName.textContent === 'All unlocked agents played')
+            ) {
+              dom.winnerName.textContent =
+                state.availableAgents.length > 0 ? 'Spin to pick an agent' : 'All unlocked agents played';
+            }
+          }
+
+          if (dom.historyList) {
+            if (state.playedHistory.length === 0) {
+              dom.historyList.innerHTML = `
+                <div class="empty-state">No matches played yet</div>
+              `;
+            } else {
+              dom.historyList.innerHTML = [...state.playedHistory]
+                .reverse()
+                .map((entry, idx) => {
+                  const matchNum = state.playedHistory.length - idx;
+                  return `
+                    <div class="history-item">
+                      <div class="history-left">
+                        <span class="match-num">#${matchNum}</span>
+                        <span class="history-agent-name">${entry.agent.name}</span>
+                      </div>
+                      <span class="role-chip ${entry.agent.role}">${entry.agent.role}</span>
                     </div>
-                    <span class="role-chip ${entry.agent.role}">${entry.agent.role}</span>
-                  </div>
-                `;
-              })
-              .join('');
+                  `;
+                })
+                .join('');
+            }
           }
         },
 
@@ -1655,16 +1702,12 @@
         renderAll() {
           this.renderStatsAndHistory();
           this.renderControls();
-          this.updateStorageStatusUI();
           if (dom.rosterModal.classList.contains('open')) {
             this.renderRosterModal();
           }
         }
       };
 
-      // -----------------------------------------------------------------------
-      // 9. USER ACTIONS & EVENT BINDINGS
-      // -----------------------------------------------------------------------
       function undoLastPick() {
         if (state.isSpinning || state.playedHistory.length === 0) return;
         const last = state.playedHistory.pop();
@@ -1724,6 +1767,12 @@
         dom.spinBtn.addEventListener('click', spinWheel);
         dom.centerHubBtn.addEventListener('click', spinWheel);
 
+        if (dom.valoLogoImg && dom.brandMark) {
+          dom.valoLogoImg.addEventListener('error', () => {
+            dom.brandMark.classList.add('fallback');
+          });
+        }
+
         dom.muteBtn.addEventListener('click', () => {
           state.muted = !state.muted;
           UIController.updateMuteUI();
@@ -1731,7 +1780,6 @@
 
         dom.undoBtn.addEventListener('click', undoLastPick);
         dom.clearSessionBtn.addEventListener('click', clearSession);
-        dom.topResetBtn.addEventListener('click', clearSession);
 
         dom.saveSessionBtn.addEventListener('click', async () => {
           const ok = await persistAllState();
@@ -1801,9 +1849,6 @@
         window.addEventListener('resize', () => WheelRenderer.resize());
       }
 
-      // -----------------------------------------------------------------------
-      // 10. INITIALIZATION
-      // -----------------------------------------------------------------------
       async function init() {
         buildFreshShuffledRoster();
         syncAvailableAgents();
@@ -1811,12 +1856,10 @@
         UIController.updateMuteUI();
         UIController.resetBannerToIdle();
 
-        // Instant synchronous load from localStorage (zero flicker on refresh)
         const savedSync = BrowserStorage.loadSync();
         if (savedSync) {
           applySavedPayload(savedSync);
         } else {
-          // Fallback check in IndexedDB if localStorage was empty
           const savedAsync = await BrowserStorage.loadAsyncBackup();
           if (savedAsync) {
             applySavedPayload(savedAsync);
